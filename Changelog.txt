@@ -1,0 +1,12 @@
+vs last version: exporting flair to neuronav (and brainlab soon)
+v17:SNR for new readin fixed
+v18: new masking with naa snr and fwhm; crlb-mask for vol study (clamped to 0 and 40)
+v18 planned: karawun for dicom export on mrf and improved filtering (again)
+
+v14.19: wref working, t1 corr, water ratio and estimated concentration maps
+
+v20: snr for Cr and Cr linewidth s base for masking? also enable SNR calc for datastes with WREF (can anyone tell me why it was disabled?)
+
+
+
+

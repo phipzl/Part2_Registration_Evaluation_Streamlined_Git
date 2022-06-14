@@ -1,0 +1,161 @@
+echo -e "\n Masking...  \n"
+
+#define working directory -- get thet form the part 2 prot anyways
+cd ${out_dir}/maps/	
+
+rm -R -f /CRLB_Masked
+mkdir CRLB_Masked
+mkdir CRLB_Masked/NIFTIS
+mincmath -clobber -add Orig/Cr+PCr_sd_map.mnc Orig/GPC+PCh_sd_map.mnc Orig/NAA+NAAG_sd_map.mnc 3crlbs.mnc    ###for volunteers? could be an issue in tumours
+mincmath -const2 55 9999 -clobber -segment 3crlbs.mnc mask_crlb55.mnc
+mincmath -const2 0.12 9999 -clobber -segment Extra/FWHM_map.mnc mask_F12.mnc
+mincmath -clobber -add mask_crlb55.mnc mask_F12.mnc mask_sum.mnc
+mincmath -const2 0 0.9 -clobber -segment mask_sum.mnc CRLB_Masked/mask_new.mnc
+mincresample CRLB_Masked/mask_new.mnc -like csi_template_zf.mnc CRLB_Masked/mask_new.mncc  -tricubic -clobber
+
+
+
+
+
+###new part A: filter all previously done maps using these?
+
+rm -R -f /Met_Maps_masked
+mkdir Met_Maps_masked
+
+rm -R -f /Ratio_Maps_masked
+mkdir Ratio_Maps_masked
+
+rm -R -f /Extra_Maps_masked
+mkdir Extra_Maps_masked
+
+# ${out_dir}/maps/
+
+		MAPS=${out_dir}/maps/Orig/*
+	for f in $MAPS; do
+			file_name=$(basename $f)		
+			ext="${f##*.}"			
+			echo "Mask $file_name with mask_new!"
+			if [[ "$ext" = "mnc" ]]; then			
+			mincmath -clobber -mult -quiet CRLB_Masked/mask_new.mnc $f Met_Maps_masked/${file_name}
+			fi
+			if [[ "$ext" = "mncc" ]]; then	
+			mincmath -clobber -mult -quiet CRLB_Masked/mask_new.mncc $f Met_Maps_masked/${file_name}
+			fi			
+	done
+
+
+		MAPS=${out_dir}/maps/Ratio/*
+	for f in $MAPS; do
+			file_name=$(basename $f)		
+			ext="${f##*.}"			
+			echo "Mask $file_name with mask_new!"
+			if [[ "$ext" = "mnc" ]]; then
+			mincmath -clobber -mult -quiet CRLB_Masked/mask_new.mnc $f Ratio_Maps_masked/${file_name}
+			fi
+			if [[ "$ext" = "mncc" ]]; then	
+			mincmath -clobber -mult -quiet CRLB_Masked/mask_new.mncc $f Ratio_Maps_masked/${file_name}
+			fi
+	done
+
+		MAPS=${out_dir}/maps/Extra/*
+	for f in $MAPS; do
+			file_name=$(basename $f)		
+			ext="${f##*.}"			
+			echo "Mask $file_name with mask_new!"
+			if [[ "$ext" = "mnc" ]]; then
+			mincmath -clobber -mult -quiet CRLB_Masked/mask_new.mnc $f Extra_Maps_masked/${file_name}
+			fi
+			if [[ "$ext" = "mncc" ]]; then	
+			mincmath -clobber -mult -quiet CRLB_Masked/mask_new.mncc $f Extra_Maps_masked/${file_name}
+			fi
+	done
+
+
+
+
+####(old) part B: convert to .nii
+
+##create sum mask form old and new one... should this one be used?
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc mask.mnc mask_total.mnc
+
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/NAA+NAAG_amp_map.mnc CRLB_Masked/naa_m.mnc
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/Glu_amp_map.mnc CRLB_Masked/glu_m.mnc
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/Gln_amp_map.mnc CRLB_Masked/gln_m.mnc
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/Ins_amp_map.mnc CRLB_Masked/ins_m.mnc
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/Cr+PCr_amp_map.mnc CRLB_Masked/cr_m.mnc
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/GPC+PCh_amp_map.mnc CRLB_Masked/cho_m.mnc
+
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/Glu+Gln_amp_map.mnc CRLB_Masked/glx_m.mnc
+
+#mincmath -zero -clobber -div CRLB_Masked/cho_m.mnc CRLB_Masked/naa_m.mnc CRLB_Masked/cho2naa.mnc
+#mincmath -zero -clobber -div CRLB_Masked/cho_m.mnc CRLB_Masked/cr_m.mnc CRLB_Masked/cho2cr.mnc
+#mincmath -zero -clobber -div CRLB_Masked/gln_m.mnc CRLB_Masked/naa_m.mnc CRLB_Masked/gln2naa.mnc
+#mincmath -zero -clobber -div CRLB_Masked/gln_m.mnc CRLB_Masked/cr_m.mnc CRLB_Masked/gln2cr.mnc
+#mincmath -zero -clobber -div CRLB_Masked/ins_m.mnc CRLB_Masked/naa_m.mnc CRLB_Masked/ins2naa.mnc
+#mincmath -zero -clobber -div CRLB_Masked/ins_m.mnc CRLB_Masked/cr_m.mnc CRLB_Masked/ins2cr.mnc
+
+###add apr18, but not very good so far:
+#mincmath -zero -clobber -div CRLB_Masked/gln_m.mnc CRLB_Masked/glu_m.mnc CRLB_Masked/gln2glu.mnc
+#mincmath -zero -clobber -div CRLB_Masked/naa_m.mnc CRLB_Masked/cr_m.mnc CRLB_Masked/naa2cr.mnc
+
+#mincmath -zero -clobber -div CRLB_Masked/glu_m.mnc CRLB_Masked/naa_m.mnc CRLB_Masked/glu2naa.mnc
+
+####crlbs for EHR abstract
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/NAA+NAAG_sd_map.mnc CRLB_Masked/naa_crlb.mnc
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/Cr+PCr_sd_map.mnc CRLB_Masked/cr_crlb.mnc
+#mincmath -clobber -mult CRLB_Masked/mask_new.mnc Orig/GPC+PCh_sd_map.mnc CRLB_Masked/cho_crlb.mnc
+
+###get magnitude cut out
+##mincresample  magnitude.mnc -like CRLB_Masked/naa_m.mnc CRLB_Masked/T1.mnc -tricubic -clobber
+
+#echo -e "\n Converting...  \n"
+
+#mnc2nii -quiet magnitude.mnc CRLB_Masked/NIFTIS/T1.nii
+#mnc2nii -quiet CRLB_Masked/naa_m.mnc CRLB_Masked/NIFTIS/naa.nii
+#mnc2nii -quiet CRLB_Masked/cr_m.mnc CRLB_Masked/NIFTIS/cr.nii
+#mnc2nii -quiet CRLB_Masked/cho_m.mnc CRLB_Masked/NIFTIS/cho.nii
+#mnc2nii -quiet CRLB_Masked/ins_m.mnc CRLB_Masked/NIFTIS/ins.nii
+#mnc2nii -quiet CRLB_Masked/glu_m.mnc CRLB_Masked/NIFTIS/glu.nii
+#mnc2nii -quiet CRLB_Masked/gln_m.mnc CRLB_Masked/NIFTIS/gln.nii
+
+#mnc2nii -quiet CRLB_Masked/glx_m.mnc CRLB_Masked/NIFTIS/glx.nii
+
+#mnc2nii -quiet CRLB_Masked/cho2naa.mnc CRLB_Masked/NIFTIS/cho2naa.nii
+#mnc2nii -quiet CRLB_Masked/cho2cr.mnc CRLB_Masked/NIFTIS/cho2cr.nii
+#mnc2nii -quiet CRLB_Masked/ins2naa.mnc CRLB_Masked/NIFTIS/ins2naa.nii
+#mnc2nii -quiet CRLB_Masked/ins2cr.mnc CRLB_Masked/NIFTIS/ins2cr.nii
+#mnc2nii -quiet CRLB_Masked/gln2naa.mnc CRLB_Masked/NIFTIS/gln2naa.nii
+#mnc2nii -quiet CRLB_Masked/gln2cr.mnc CRLB_Masked/NIFTIS/gln2cr.nii
+#mnc2nii -quiet CRLB_Masked/glu2naa.mnc CRLB_Masked/NIFTIS/glu2naa.nii
+
+#mnc2nii -quiet CRLB_Masked/mask_new.mnc CRLB_Masked/NIFTIS/mask.nii
+
+#gzip CRLB_Masked/NIFTIS/*.nii
+#mkdir CRLB_Masked/NIFTIS/header_fixed/
+#fslmaths 'CRLB_Masked/NIFTIS/T1.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/T1.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/naa.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/naa.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/cho.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/cho.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/cr.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/cr.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/glu.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/glu.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/gln.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/gln.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/ins.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/ins.nii.gz'
+
+#fslmaths 'CRLB_Masked/NIFTIS/glx.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/glx.nii.gz'
+
+#fslmaths 'CRLB_Masked/NIFTIS/cho2naa.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/cho2naa.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/cho2cr.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/cho2cr.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/ins2naa.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/ins2naa.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/ins2cr.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/ins2cr.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/gln2naa.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/gln2naa.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/gln2cr.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/gln2cr.nii.gz'
+#fslmaths 'CRLB_Masked/NIFTIS/glu2naa.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/glu2naa.nii.gz'
+
+#fslmaths 'CRLB_Masked/NIFTIS/mask.nii.gz' -nan 'CRLB_Masked/NIFTIS/header_fixed/mask.nii.gz'
+
+
+
+
+
+###integrate into pipeline
+###actually check mnc formats and fix them regarding the dimensions?
+

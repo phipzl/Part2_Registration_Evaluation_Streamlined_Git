@@ -1,0 +1,58 @@
+function OutData = ReadICESpeFiles(InPath,MatrixSize_RO,MatrixSize_PE,MatrixSize_SL,MatrixSize_VecSize)
+%
+% ReadICESpeFiles Read in .spe-files as created by the spiral ICE.
+%
+% This function was written by Bernhard Strasser, Nov 2015.
+%
+%
+% The function can read in MRS(I) data in the Siemens raw file format ".DAT" and performs
+% some easy Postprocessing steps like zerofilling, Hadamard decoding, Noise Decorrelation etc.
+%
+%
+% [csi,NoiseCorrMat,Noise_mat,kSpace.CSI] = read_csi_dat(csi_path, zerofill_to_nextpow2_flag, zerofilling_fact, Hadamard_flag, x_shift,y_shift,NoFFT_flag, NoiseCorrMat)
+%
+% Input: 
+% -         InPath                      ...     Path ofspe file.
+% -         MatrixSize_RO               ...     Size in ReadOut dimension
+% -         MatrixSize_PE               ...     Factor with which the MRSI data should be zerofilled in k-space for interpolation (e.g. zerofill from 64x64 to 128x128)
+% -         MatrixSize_SL               ...     If data is multislice hadamard encoded, perform hadamard-decoding function
+% -         MatrixSize_VecSize          ...     Shift the MRSI data in the left-right direction ( = row direction of matrix) by x_shift voxels
+%
+%
+%
+% Output:
+% -         OutData                     ...     Output data
+%
+%
+% Feel free to change/reuse/copy the function. 
+% If you want to create new versions, don't degrade the options of the function, unless you think the kicked out option is totally useless.
+% Easier ways to achieve the same result & improvement of the program or the programming style are always welcome!
+% File dependancy: ,Analyze_csi_mdh_1_3, read_ascconv_1_2, hadamard_encoding_7.m
+
+% Further remarks: This function uses FFTs to get from k- to image-space. This is mathematically wrong, but Siemens seems to do the same when
+% creating DICOMS. The only difference is that the images are flipped left/right and up/down.
+
+
+
+%% 
+
+matrix_RO = 16;
+matrix_PE = 16;
+matrix_SL = 1;
+vectorsize = 512;
+
+
+
+%%
+
+
+
+% WriteToFile_0001.spe
+fid = fopen('/media/Daten/Arbeit/rad-d-mrsbrain/home/bstrasser/MeasurementData/SpiralCSI_MUSICAL/csi_FIDSpiralPrescanTest_009/WriteToFile_0001_old2.spe');
+OutData = fread(fid, [2,matrix_RO*matrix_PE*matrix_SL*vectorsize], 'float32');
+fclose(fid);
+
+OutData = reshape(OutData,2,vectorsize,matrix_RO,matrix_PE,matrix_SL);
+OutData = squeeze( complex(OutData(1,:,:,:,:),OutData(2,:,:,:,:)));
+
+

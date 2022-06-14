@@ -1,0 +1,23 @@
+function newobject = resampleobject(object, targetsize)
+% This function takes an object and interpolates it to a target resolution using nearest neighbor interpolation. 
+% It can be used for downsampling and for interpolating to higher resolutions. 
+% Written by Philipp Lazen in March 2019.
+
+targetx = targetsize(1);         
+targety = targetsize(2);         
+targetz = targetsize(3);
+
+[X1 X2 X3]    = ndgrid(1:size(object,1), 1:size(object,2), 1:size(object,3));
+
+[Xq1 Xq2 Xq3] = ndgrid( 1 : (size(object,1)-1)/(targetx-1) : size(object,1), ...
+                        1 : (size(object,2)-1)/(targety-1) : size(object,2), ...
+                        1 : (size(object,3)-1)/(targetz-1) : size(object,3) ...
+                        );
+
+newobject = interpn( ...
+              X1,X2,X3, ... 
+              double(object), ... 
+              Xq1,Xq2,Xq3, ... 
+              'nearest');
+
+end

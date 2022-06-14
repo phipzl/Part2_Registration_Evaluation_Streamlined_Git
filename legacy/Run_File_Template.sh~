@@ -1,0 +1,82 @@
+#./evaluation_split_real_3D.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/MRSI_ParallelImaging/Step1_Simulation/2+1DCaipi/gFactorComp_new/Volunteer_42_FullRef_2015-02-26 \
+#-k "['fullrange']" \
+
+#./Part2_EvaluateMRSI.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/LipidDeconTests/Tumor_Patient_004_SSL_LipidDecon_2015-01-27__2 \
+#-k "['fullrange']" \
+#-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+
+#./Part2_EvaluateMRSI.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/LipidDeconTests/Tumor_Patient_002_SSL_LipidDecon_2015-01-26_copy \
+#-k "['fullrange']" \
+#-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+#./Part2_EvaluateMRSI.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/lab/Process_Results/Tumor_Patients/Tumor_Patient_002_SS_LipidDecon_CorrHamm_2015-08-05_copy \
+#-k "['fullrange']" \
+#-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+#./Part2_EvaluateMRSI.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/SyntheticMapsTests/Tumor_Patient_003_SSL_LipidDecon_2015-01-26 \
+#-k "['fullrange']" \
+#-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+#./Part2_EvaluateMRSI.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/SyntheticMapsTests/Tumor_Patient_004_SSL_LipidDecon_2015-01-27__2 \
+#-k "['fullrange']" \
+#-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+#./Part2_EvaluateMRSI.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/SyntheticMapsTests/Tumor_Patient_006_SSL_2014-12-11_NoSubBas_LipidDecontaminationBilgic1 \
+#-k "['fullrange']" \
+#-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+#./Part2_EvaluateMRSI.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/SyntheticMapsTests/Tumor_Patient_008_SSL_LipidDecon_2015-04-2 \
+#-k "['fullrange']" \
+#-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+## Test for single slice data
+#./Part2_EvaluateMRSI.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/TheOthers/zf_tests/ReprodStudy_006_RE_WITHLIPIDDECON_L2_0.1_SSL_R3_2015-09-14 \
+#-k "['fullrange']" \
+#-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+## Test for Multislice data
+#./Part2_EvaluateMRSI.sh \
+#-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/TheOthers/zf_tests/ReprodStudy_006_RE_WITHLIPIDDECON_L2_0.1_4SL_R8_2015-09-14 \
+#-k "['fullrange']" \
+#-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+# Test for 3D data
+./Part2_EvaluateMRSI.sh \
+-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/TheOthers/zf_tests/OFF_2015-05-28 \
+-k "['fullrange']" \
+-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+# Test for 3D data
+./Part2_EvaluateMRSI.sh \
+-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/TheOthers/zf_tests/ReprodStudy_006_RE_WITHLIPIDDECON_L2_0.1_4SL_R8_2015-09-14 \
+-k "['fullrange']" \
+-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp
+
+
+# Test for 3D data
+./Part2_EvaluateMRSI.sh \
+-o /net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Process_Results/TheOthers/zf_tests/ReprodStudy_006_RE_WITHLIPIDDECON_L2_0.1_SSL_R3_2015-09-14 \
+-k "['fullrange']" \
+-l /data/mrsproc/PROCESS_Bernhard_Backup/Tmp \
+
+

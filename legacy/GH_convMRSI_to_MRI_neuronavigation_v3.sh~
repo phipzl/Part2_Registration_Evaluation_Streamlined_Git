@@ -1,0 +1,104 @@
+
+cd ${out_dir}/maps/CRLB_Masked/
+
+mkdir Output_Neuronav
+
+	echo -e "\n Converting...  \n"
+
+    	# met map
+	#./naa_m.mnc
+	#convMRI
+	#../flair.mnc
+	cp ../magnitude.mnc ./Output_Neuronav
+    	# create upsampled MRSI template
+	zstep_orig="$(mincinfo -attvalue zspace:step ./naa_m.mnc)"
+	zstep_temp="$(echo "scale=4; 0.47" | bc)"
+	zstart="$(mincinfo -attvalue zspace:start ./naa_m.mnc)"
+	zstart_new="$(echo "scale=4; $zstart-$zstep_orig/2+$zstep_temp/2" | bc)"
+
+	###naa + template
+	mincresample ./naa_m.mnc -step -0.55 -0.55 0.588 -nelements 400 400 17 -zstart $zstart_new ./Output_Neuronav/template.mnc -clobber
+	mincresample ./naa_m.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/naa.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/naa.mncc -like ../magnitude.mnc ./Output_Neuronav/naa_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/naa_resT1.mncc ./Output_Neuronav/naa_clamped.mncc
+
+	mnc2nii -quiet -float ./Output_Neuronav/naa_clamped.mncc ./Output_Neuronav/naa.nii
+	###T1w
+	mnc2nii -quiet -float ../magnitude.mnc ./Output_Neuronav/T1w.nii
+
+	##cho
+	mincresample ./cho_m.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/cho.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/cho.mncc -like ../magnitude.mnc ./Output_Neuronav/cho_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/cho_resT1.mncc ./Output_Neuronav/cho_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/cho_clamped.mncc ./Output_Neuronav/cho.nii
+
+	##cr
+	mincresample ./cr_m.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/cr.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/cr.mncc -like ../magnitude.mnc ./Output_Neuronav/cr_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/cr_resT1.mncc ./Output_Neuronav/cr_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/cr_clamped.mncc ./Output_Neuronav/cr.nii	
+
+	##ins
+	mincresample ./ins_m.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/ins.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/ins.mncc -like ../magnitude.mnc ./Output_Neuronav/ins_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/ins_resT1.mncc ./Output_Neuronav/ins_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/ins_clamped.mncc ./Output_Neuronav/ins.nii
+
+	##gln
+	mincresample ./gln_m.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/gln.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/gln.mncc -like ../magnitude.mnc ./Output_Neuronav/gln_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/gln_resT1.mncc ./Output_Neuronav/gln_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/gln_clamped.mncc ./Output_Neuronav/gln.nii
+
+	##glu
+	mincresample ./glu_m.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/glu.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/glu.mncc -like ../magnitude.mnc ./Output_Neuronav/glu_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/glu_resT1.mncc ./Output_Neuronav/glu_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/glu_clamped.mncc ./Output_Neuronav/glu.nii
+
+	##gln2naa
+	mincresample ./gln2naa.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/gln2naa.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/gln2naa.mncc -like ../magnitude.mnc ./Output_Neuronav/gln2naa_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/gln2naa_resT1.mncc ./Output_Neuronav/gln2naa_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/gln2naa_clamped.mncc ./Output_Neuronav/gln2naa.nii
+
+	##gln2cr
+	mincresample ./gln2cr.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/gln2cr.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/gln2cr.mncc -like ../magnitude.mnc ./Output_Neuronav/gln2cr_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/gln2cr_resT1.mncc ./Output_Neuronav/gln2cr_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/gln2cr_clamped.mncc ./Output_Neuronav/gln2cr.nii
+
+	##cho2naa
+	mincresample ./cho2naa.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/cho2naa.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/cho2naa.mncc -like ../magnitude.mnc ./Output_Neuronav/cho2naa_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/cho2naa_resT1.mncc ./Output_Neuronav/cho2naa_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/cho2naa_clamped.mncc ./Output_Neuronav/cho2naa.nii
+
+	##cho2cr
+	mincresample ./cho2cr.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/cho2cr.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/cho2cr.mncc -like ../magnitude.mnc ./Output_Neuronav/cho2cr_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/cho2cr_resT1.mncc ./Output_Neuronav/cho2cr_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/cho2cr_clamped.mncc ./Output_Neuronav/cho2cr.nii
+
+	##ins2naa
+	mincresample ./ins2naa.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/ins2naa.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/ins2naa.mncc -like ../magnitude.mnc ./Output_Neuronav/ins2naa_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/ins2naa_resT1.mncc ./Output_Neuronav/ins2naa_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/ins2naa_clamped.mncc ./Output_Neuronav/ins2naa.nii
+
+	##ins2cr
+	mincresample ./ins2cr.mnc -like ./Output_Neuronav/template.mnc ./Output_Neuronav/ins2cr.mncc -tricubic -clobber
+	mincresample ./Output_Neuronav/ins2cr.mncc -like ../magnitude.mnc ./Output_Neuronav/ins2cr_resT1.mncc -tricubic -clobber
+	mincmath -clobber -clamp -const2 0 9999 ./Output_Neuronav/ins2cr_resT1.mncc ./Output_Neuronav/ins2cr_clamped.mncc
+	mnc2nii -quiet -float ./Output_Neuronav/ins2cr_clamped.mncc ./Output_Neuronav/ins2cr.nii
+
+
+	gzip ./Output_Neuronav/*.nii
+
+	rm -f ${out_dir}/maps/CRLB_Masked/Output_Neuronav/*.mnc
+	rm -f ${out_dir}/maps/CRLB_Masked/Output_Neuronav/*.mncc
+
+
+###insert remove of priors!
+
+###add other mets
