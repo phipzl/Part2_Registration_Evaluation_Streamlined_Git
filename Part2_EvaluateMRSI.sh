@@ -306,9 +306,9 @@ mkdir -p ${out_dir}/maps/Extra
 #	./write_parameter2.sh
 
 #	echo -e "\n\n4. CREATE TISSUE CONTRIBUTION IMAGES OUT OF T1 IMAGE \n\n"
-#	./segmentation.sh
+#	./Bash_Functions/Segmentation/segmentation.sh
 
-#	${matlabp} -r "tmp_dir = '${tmp_dir}'; addpath(genpath('${MatlabFunctionsFolder}'))" -nodisplay < segmentation_simple.m
+#	${matlabp} -r "tmp_dir = '${tmp_dir}'; addpath(genpath('${MatlabFunctionsFolder}'))" -nodisplay < Matlab_Functions/ImageAnalysis/segmentation_simple.m
 #	./raw2mnc_seg.sh
 
 #	############ WRITE THE SOURCECODE THAT WAS USED TO OUT-DIR ############
@@ -386,7 +386,7 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then   
 	echo -e "\nChecking for Compressed_Spectra and Compressed_Water_Spectra and setting the appropriate flags." # "\nCurrent directory is:\n$PWD"
 	if [ -d "${out_dir}/Compressed_Spectra" ]; then	foundCMS=1; else foundCMS=0; fi			# CMS...compressed metabolite spectra
 	if [ -d "${out_dir}/Compressed_Water_Spectra" ]; then foundCWS=1; else foundCWS=0; fi		# CWS...compressed metabolite spectra
-	./data_decompression_v1.sh -s $foundCMS -w $foundCWS -o $out_dir	
+	./Bash_Functions/DataCompression/data_decompression_v1.sh -s $foundCMS -w $foundCWS -o $out_dir	
 	echo ""
 fi
 
@@ -402,9 +402,9 @@ if [[ $segmentation_flag -eq 1 ]]; then
 	echo -e "\n\n3. CREATE TISSUE CONTRIBUTION IMAGES OUT OF T1 IMAGE \n\n"					#### WAS SECTION 7 UNTIL 2021-10-18
 	mkdir -p ${out_dir}/maps/Segmentation ${out_dir}/maps/Seg_temp ${out_dir}/maps/Seg_temp/Nifti
 
-	./segmentation.sh
+	./Bash_Functions/Segmentation/segmentation.sh
 
-	${matlabp} -r "tmp_dir = '${tmp_dir}'; addpath(genpath('${MatlabFunctionsFolder}'))" -nodisplay < segmentation_simple.m
+	${matlabp} -r "tmp_dir = '${tmp_dir}'; addpath(genpath('${MatlabFunctionsFolder}'))" -nodisplay < Matlab_Functions/ImageAnalysis/segmentation_simple.m
 	echo -e "\n\n4. DEBUG -convert templates \n\n"
 	./raw2mnc_seg.sh
 	echo -e "\n\n4. DEBUG -end of convert templates \n\n"
@@ -457,14 +457,14 @@ fi
 ############ PERFORM NON LINEAR REGISTRATION TO 305 MNI BRAIN ############
 if [[ $non_lin_reg_flag -eq 1 ]]; then
 	echo -e "\n\n8. PERFORM NON LINEAR REGISTRATION TO $non_lin_reg_type ATLAS\n\n"
-	./coregistration.sh
+	./Bash_Functions/Coreg/coregistration.sh
 fi
 
 #9
 ###GH: add nifti conversion and neuronav preparation
 if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
 	echo -e "\n\n9.A Generate masked mnc files.\n\n"
-	./GH_MRSI_automatic_map_masking_with_CRLBS_v10.sh
+	./Bash_Functions/Masking/GH_MRSI_automatic_map_masking_with_CRLBS_v10.sh
 fi
 
 #10
@@ -475,7 +475,7 @@ if [[ $T1_and_water_correction_flag -eq 1 ]]; then
 
 	if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
 		echo -e "\n\n9. T1 correction, B1 correction and water referencing. \n\n"
-		./GH_T1_WREF_weighting_v2.sh
+		./Bash_Functions/WREF/GH_T1_WREF_weighting_v2.sh
 	else
 		echo -e "\n\n9.Please set -C 1 to enable T1/B1 and water reference corrections! Do not forget to enable the segmentation flag too!\n\n"
 	fi
@@ -506,6 +506,10 @@ case $dataconversion in
 		export convert_to_neuronav_flag=1
 		export convert_to_neuronav_value=3
 		;;
+	14)	export convert_to_brainlab_flag=1
+		export convert_to_neuronav_flag=1
+		export convert_to_neuronav_value=4
+		;;
 	*) 	echo "WARNING: Unknown parameter for export_flag. Using default values (convert_to_brainlab_flag=0, convert_to_neuronav_flag=0)."
 	
 esac 
@@ -516,10 +520,13 @@ if [[ $convert_to_neuronav_flag -eq 1 ]]; then
 	echo -e "\n\n9.B This is a NIFTI Conversion. Have a nice day! \n\n"
 	if [[ $convert_to_neuronav_value -eq 2 ]]; then
 		echo -e "\n\n9.B Prepare files for neuronav transfer. 2D MODE! \n\n"
-		./GH_convMRSI_to_MRI_neuronavigation_v5_2D.sh
+		./Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v5_2D.sh
 	elif [[ $convert_to_neuronav_value -eq 3 ]]; then
 		echo -e "\n\n9.B Prepare files for neuronav transfer. 3D MODE! \n\n"
-		./GH_convMRSI_to_MRI_neuronavigation_v8_3D.sh
+		./Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v8_3D.sh
+	elif [[ $convert_to_neuronav_value -eq 4 ]]; then
+		echo -e "\n\n9.B Prepare files for neuronav transfer. 3D MODE! \n\n"
+		./Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v10_3D_includingCEs.sh
 	fi
 fi
 
@@ -530,7 +537,7 @@ date
 ### Brainlab conversion
 if [[ $convert_to_brainlab_flag -eq 1 ]]; then
 	echo -e "\n\n9.C To DO: Generate DICOMS for Brainlab from NIFTIs.\n\n"
-	./GH_convert_MRSI_to_Brainlab_v3.sh
+	./Bash_Functions/DataExport/GH_convert_MRSI_to_Brainlab_v3.sh
 fi
 
 #read -p "Brainlab conversion should be done... Please check!"
@@ -582,7 +589,7 @@ cd $curdir
 #14. Compress the Spectra Folders
 if [ $dont_compress_spectra_flag -eq 0 ]; then
 	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/ using data_compression_v3.sh (running in the background).\n\n"
-	$curdir/data_compression_v3.sh -s 1 -w 1 -o $out_dir && echo "Compression of spectra completed." &  # v3 -> no output, ampersand -> runs in background
+	$curdir/Bash_Functions/DataCompression/data_compression_v3.sh -s 1 -w 1 -o $out_dir && echo "Compression of spectra completed." &  # v3 -> no output, ampersand -> runs in background
 else
 	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/: SKIPPED.\n\n"		
 fi
