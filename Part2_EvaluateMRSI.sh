@@ -153,7 +153,8 @@ do
 	  a)	export compute_SNR_ControlFile_flag=1
 			export compute_SNR_ControlFile="$OPTARG"
 			;;
-	  B)	export B1_correction_flag=1  #	export B1_path="$OPTARG"
+	  B)	export B1_correction_flag=1
+			export B1_path="$OPTARG"
 			;;
 	  b)	export segmentation_flag=1
 			;;
@@ -386,7 +387,7 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then   
 	echo -e "\nChecking for Compressed_Spectra and Compressed_Water_Spectra and setting the appropriate flags." # "\nCurrent directory is:\n$PWD"
 	if [ -d "${out_dir}/Compressed_Spectra" ]; then	foundCMS=1; else foundCMS=0; fi			# CMS...compressed metabolite spectra
 	if [ -d "${out_dir}/Compressed_Water_Spectra" ]; then foundCWS=1; else foundCWS=0; fi		# CWS...compressed metabolite spectra
-	./Bash_Functions/DataCompression/data_decompression_v1.sh -s $foundCMS -w $foundCWS -o $out_dir	
+	./Bash_Functions/DataCompression/data_decompression.sh -s $foundCMS -w $foundCWS -o $out_dir	
 	echo ""
 fi
 
@@ -403,6 +404,7 @@ if [[ $segmentation_flag -eq 1 ]]; then
 	mkdir -p ${out_dir}/maps/Segmentation ${out_dir}/maps/Seg_temp ${out_dir}/maps/Seg_temp/Nifti
 
 	./Bash_Functions/Segmentation/segmentation.sh
+	./Bash_Functions/Segmentation/synthseg.sh 			# Using SynthSeg from FreeSurfer 7.4.1
 
 	${matlabp} -r "tmp_dir = '${tmp_dir}'; addpath(genpath('${MatlabFunctionsFolder}'))" -nodisplay < Matlab_Functions/ImageAnalysis/segmentation_simple.m
 	echo -e "\n\n4. DEBUG -convert templates \n\n"
@@ -588,8 +590,8 @@ cd $curdir
 
 #14. Compress the Spectra Folders
 if [ $dont_compress_spectra_flag -eq 0 ]; then
-	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/ using data_compression_v3.sh (running in the background).\n\n"
-	$curdir/Bash_Functions/DataCompression/data_compression_v3.sh -s 1 -w 1 -o $out_dir && echo "Compression of spectra completed." &  # v3 -> no output, ampersand -> runs in background
+	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/ using data_compression.sh (running in the background).\n\n"
+	$curdir/Bash_Functions/DataCompression/data_compression.sh -s 1 -w 1 -o $out_dir && echo "Compression of spectra completed." &  # v3 -> no output, ampersand -> runs in background
 else
 	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/: SKIPPED.\n\n"		
 fi

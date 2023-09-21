@@ -24,7 +24,7 @@ Flags:
 -l	/PATH/TO/LOGFILE (optional).
 -?	Displays this help.
 
-Example usage: ./MRSIProc_logger.sh t $SECONDS -m \"volunteer\"\n"
+Example usage: ./MRSIProc_logger.sh -t $SECONDS -m \"volunteer\"\n"
 			exit 0
 			;;
 	esac
