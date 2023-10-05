@@ -32,22 +32,23 @@ done
 
 # if [[ $mode == "" ]]; then echo "Error: No mode set. Did you forget setting the flag?"; exit 1; fi
 
-
 let "hours=time/3600"
 let "minutes=(time%3600)/60"
 let "seconds=(time%3600)%60"
+
+hh=$(printf "%02d" "$hours")
+mm=$(printf "%02d" "$minutes")
+ss=$(printf "%02d" "$seconds")
+
+
 touch $MRSIProcLog
 
 if [[ $mode == "volunteer" ]]; then
-	echo -e "$volindex$dataset$MRSI: " >> $MRSIProcLog
+        echo -e "$volindex$dataset$MRSI: " >> $MRSIProcLog
 elif [[ $mode == "patient" ]]; then
-	echo -e "$protocol $ptindex: " >> $MRSIProcLog
+        echo -e "$protocol $ptindex: " >> $MRSIProcLog
+else
+        echo -e "Participant"
 fi
 
-echo -e "Completed in $hours hour(s), $minutes minute(s) and $seconds second(s) on:" >> $MRSIProcLog
-date >> $MRSIProcLog
-
-WAI=$(whoami)
-HN=$(hostname)
-echo -e "Processed by $WAI on $HN.\n" >> $MRSIProcLog
-
+echo -e "$(date) - ${hh}:${mm}:${ss} - $(whoami) - $(hostname) - $out_dir" >> $MRSIProcLog
