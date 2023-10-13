@@ -15,15 +15,6 @@ red=`tput setaf 1`
 yel=`tput setaf 3`
 resetcolor=`tput sgr0`
 
-if [[ $T1w_flag -eq 1 ]]; then 			# Skip this script if the T1w_flag is not set to 1
-	echo "Starting DICOM Brainlab conversion (T1w_flag=$T1w_flag)."; sleep 1;
-else
-	echo "Skipping Brainlab conversion because T1w_flag=$T1w_flag."; sleep 1; exit 0;
-fi
-
-
-
-
 cd ${out_dir}/maps/
 
 rm -R -f ./Export_Brainlab
