@@ -42,7 +42,7 @@ timerstart=`date +%s`
 
 ##karawun start
 echo "Activating conda's Karawun environment."
-source activate KarawunEnv2
+source activate KarawunEnv_py36
 
 echo "Starting export."
 MAPS=${out_dir}/maps/Export_Neuronav/
@@ -51,7 +51,7 @@ importTractography -n ${MAPS}/*.nii.gz -o ./Export_Brainlab/ -d $DICOM_reference
 #importTractography --dicom-template Dicom/1.3.12.2.1107.5.2.43.167031.2019040213095021814319052.dcm --nifti Tractography/T1brain.nii.gz Tractography/FAbrain.nii.gz -o /tmp/Conv
 
 echo "Done. Deactivating Karawun environment."
-source deactivate KarawunEnv2
+source deactivate KarawunEnv_py36
 ##karawun end
 timerend=`date +%s`
 echo "Karawun took around "$((timerend-timerstart))" seconds."
@@ -60,9 +60,9 @@ echo "Karawun took around "$((timerend-timerstart))" seconds."
 
 #rm -d ./Export_Brainlab/*.nii
 
-if [ -z "$(ls -A ./Export_Brainlab)" ]; then 
+if [ -z "$(ls -A ./Export_Brainlab)" ]; then
 	echo "${yel}WARNING:${resetcolor} Brainlab export folder appears to be empty!"
-else 
+else
 	echo "DICOM conversion successful. Would you kindly export them to the Brainlab?"
 fi
 

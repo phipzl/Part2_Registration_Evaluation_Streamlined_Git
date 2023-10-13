@@ -519,15 +519,15 @@ esac
 date
 #### Neuronav conversion (requires the mask_using_CRLBs_flag)
 if [[ $convert_to_neuronav_flag -eq 1 ]]; then
-	echo -e "\n\n9.B This is a NIFTI Conversion. Have a nice day! \n\n"
+	echo -e "\n\n9.1 This is a NIFTI Conversion. Have a nice day! \n\n"
 	if [[ $convert_to_neuronav_value -eq 2 ]]; then
-		echo -e "\n\n9.B Prepare files for neuronav transfer. 2D MODE! \n\n"
+		echo -e "Prepare files for neuronav transfer. 2D MODE! \n\n"
 		./Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v5_2D.sh
 	elif [[ $convert_to_neuronav_value -eq 3 ]]; then
-		echo -e "\n\n9.B Prepare files for neuronav transfer. 3D MODE! \n\n"
+		echo -e "Prepare files for neuronav transfer. 3D MODE! \n\n"
 		./Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v8_3D.sh
 	elif [[ $convert_to_neuronav_value -eq 4 ]]; then
-		echo -e "\n\n9.B Prepare files for neuronav transfer. 3D MODE! \n\n"
+		echo -e "Prepare files for neuronav transfer. 3D MODE! \n\n"
 		./Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v10_3D_includingCEs.sh
 	fi
 fi
@@ -538,8 +538,8 @@ fi
 date
 ### Brainlab conversion
 if [[ $convert_to_brainlab_flag -eq 1 ]]; then
-	echo -e "\n\n9.C To DO: Generate DICOMS for Brainlab from NIFTIs.\n\n"
-	./Bash_Functions/DataExport/GH_convert_MRSI_to_Brainlab_v3.sh
+	echo -e "\n\n9.2 Generate DICOMS for Brainlab from NIFTIs.\n\n"
+	./Bash_Functions/DataExport/GH_convert_MRSI_to_Brainlab.sh
 fi
 
 #read -p "Brainlab conversion should be done... Please check!"
