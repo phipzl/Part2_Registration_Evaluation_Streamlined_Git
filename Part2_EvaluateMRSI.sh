@@ -539,12 +539,14 @@ date
 ### Brainlab conversion
 if [[ $convert_to_brainlab_flag -eq 1 ]]; then
 	echo -e "\n\n9.2 Generate DICOMS for Brainlab from NIFTIs.\n\n"
-	./Bash_Functions/DataExport/GH_convert_MRSI_to_Brainlab.sh
+	if [[ $T1w_flag -eq 1 ]]; then                  # Skip this script if the T1w_flag is not set to 1
+	        echo "Starting DICOM Brainlab conversion (T1w_flag=$T1w_flag)."
+		./Bash_Functions/DataExport/GH_convert_MRSI_to_Brainlab.sh
+		#read -p "Brainlab conversion should be done... Please check!"
+	else
+        	echo "Skipping Brainlab conversion because T1w_flag=$T1w_flag."
+	fi
 fi
-
-#read -p "Brainlab conversion should be done... Please check!"
-
-
 
 #11. Compress the SNR_Computations/failed and /succeeded folders
 if [[ $compute_SNR_flag -eq 1 ]]; then
