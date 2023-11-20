@@ -18,12 +18,12 @@ echo -e "\nRunning SynthSeg on magnitude.mnc..."
 --cpu --threads $corecount
 
 # Clean up
-rm ${out_dir}/Segmentation/magnitude.nii
-mv ${out_dir}/Segmentation/magnitude_synthseg.nii Segmentation/ss_segmentation_fromT1.nii
+rm ${out_dir}/maps/Segmentation/magnitude.nii
+mv ${out_dir}/maps/Segmentation/magnitude_synthseg.nii Segmentation/ss_segmentation_fromT1.nii
 
 echo -e "SynthSeg (MP2RAGE) done.\n"
 
-if [ -e "${out_dir}/flair.mnc" ]; then
+if [ -e "${out_dir}/maps/flair.mnc" ]; then
 	echo -e "\nRunning SynthSeg on flair.mnc..."
     # Proceed with your script logic here
 else
@@ -44,8 +44,8 @@ fi
 --cpu --threads $corecount
 
 # Clean up
-rm ${out_dir}/Segmentation/flair.nii
-mv ${out_dir}/Segmentation/flair_synthseg.nii Segmentation/ss_segmentation_fromFLAIR.nii
+rm ${out_dir}/maps/Segmentation/flair.nii
+mv ${out_dir}/maps/Segmentation/flair_synthseg.nii Segmentation/ss_segmentation_fromFLAIR.nii
 
 
 echo -e "SynthSeg (FLAIR) done.\n"
