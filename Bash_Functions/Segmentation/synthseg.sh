@@ -18,8 +18,8 @@ echo -e "\nRunning SynthSeg on magnitude.mnc..."
 --cpu --threads $corecount
 
 # Clean up
-rm Segmentation/magnitude.nii
-mv Segmentation/magnitude_synthseg.nii Segmentation/ss_segmentation_fromT1.nii
+rm ${out_dir}/Segmentation/magnitude.nii
+mv ${out_dir}/Segmentation/magnitude_synthseg.nii Segmentation/ss_segmentation_fromT1.nii
 
 echo -e "SynthSeg (MP2RAGE) done.\n"
 
@@ -27,7 +27,7 @@ if [ -e "${out_dir}/flair.mnc" ]; then
 	echo -e "\nRunning SynthSeg on flair.mnc..."
     # Proceed with your script logic here
 else
-    echo "\nNo flair.mnc found. Proceeding without SynthSeg for FLAIR.\n"
+    echo -e "\nNo flair.mnc found. Proceeding without SynthSeg for FLAIR.\n"
     # Exit the script without error
     exit 0
 fi
@@ -44,8 +44,8 @@ fi
 --cpu --threads $corecount
 
 # Clean up
-rm Segmentation/flair.nii
-mv Segmentation/flair_synthseg.nii Segmentation/ss_segmentation_fromFLAIR.nii
+rm ${out_dir}/Segmentation/flair.nii
+mv ${out_dir}/Segmentation/flair_synthseg.nii Segmentation/ss_segmentation_fromFLAIR.nii
 
 
 echo -e "SynthSeg (FLAIR) done.\n"
