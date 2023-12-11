@@ -79,10 +79,10 @@ cd "$( dirname "${BASH_SOURCE[0]}" )"
 # -1.3 Create directories
 tmp_trunk="tmp"
 tmp_num=1
-tmp_dir="/ceph/mri.meduniwien.ac.at/scratch/radiology/nobackup/tmp_MRSI_processing/Part2/${tmp_trunk}${tmp_num}"
+tmp_dir="/ceph/nchirurg.meduniwien.ac.at/scratch/tmp_MRSI_processing/Part2/${tmp_trunk}${tmp_num}"
 while [ -d "$tmp_dir" ]; do
 	let tmp_num=tmp_num+1
-	tmp_dir="/ceph/mri.meduniwien.ac.at/scratch/radiology/nobackup/tmp_MRSI_processing/Part2/${tmp_trunk}${tmp_num}"	
+	tmp_dir="/ceph/nchirurg.meduniwien.ac.at/scratch/tmp_MRSI_processing/Part2/${tmp_trunk}${tmp_num}"	
 done
 export tmp_dir
 mkdir $tmp_dir
