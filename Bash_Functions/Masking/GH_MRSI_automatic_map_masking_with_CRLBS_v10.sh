@@ -66,7 +66,7 @@ mkdir Met_Maps_Q_O_NAA_masked
 rm -R -f /Met_Maps_double_masked
 mkdir Met_Maps_double_masked
 
-mincmath -const2 0.0001 5 -clobber -nsegment Extra/SNR_PseudoReplica_spectral_map.mnc NAA_based_mask/mask_snr.mnc
+mincmath -const2 0.0001 5 -clobber -nsegment Extra/SNR_NAA_PseudoReplica_spectral_map.mnc NAA_based_mask/mask_snr.mnc
 mincmath -const2 0.15 999 -clobber -nsegment Extra/FWHM_map.mnc NAA_based_mask/mask_fwhm.mnc
 mincmath -clobber -mult NAA_based_mask/mask_snr.mnc NAA_based_mask/mask_fwhm.mnc NAA_based_mask/mask_naa_based.mnc
 mincresample NAA_based_mask/mask_naa_based.mnc -like csi_template_zf.mnc NAA_based_mask/mask_naa_based.mncc  -tricubic -clobber
