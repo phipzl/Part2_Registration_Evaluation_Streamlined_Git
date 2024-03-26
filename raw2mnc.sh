@@ -8,10 +8,10 @@ for maptype in 'Orig/' 'Outlier_Clip/' 'QualityAndOutlier_Clip/' 'Ratio/' 'Extra
 
 		if [[ $res_flag -ge 1 ]]; then
 			file_name=${file%_res.raw}
-			/opt/minc/bin/rawtominc -float -clobber -like ${out_dir}/maps/csi_template_zf.mnc -input ${file} ${file_name}.mncc				#convert raw to minc
+			rawtominc -float -clobber -like ${out_dir}/maps/csi_template_zf.mnc -input ${file} ${file_name}.mncc				#convert raw to minc
 		else
 			file_name=${file%.raw}
-			/opt/minc/bin/rawtominc -float -clobber -like ${out_dir}/maps/csi_template.mnc -input ${file_name}.raw ${file_name}.mnc				#convert raw to minc
+			rawtominc -float -clobber -like ${out_dir}/maps/csi_template.mnc -input ${file_name}.raw ${file_name}.mnc			#convert raw to minc
 			# mincresample ${file_name}.mnc -like ${tmp_dir}/csi_template_zf.mnc ${file_name}.mncc  -tricubic -clobber			#resample to doubled resolution
 		fi
 

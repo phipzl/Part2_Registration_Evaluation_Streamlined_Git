@@ -7,10 +7,10 @@ corecount=32
 if [ -e "${out_dir}/maps/magnitude.mnc" ]; then
 	echo -e "\nRunning SynthSeg on magnitude.mnc..."
 
-	/opt/minc/bin/mnc2nii -quiet ${out_dir}/maps/magnitude.mnc ${out_dir}/maps/Segmentation/magnitude.nii 
+	mnc2nii -quiet ${out_dir}/maps/magnitude.mnc ${out_dir}/maps/Segmentation/magnitude.nii 
 
 	# Run synthseg 
-	/bilbo/usr/local/freesurfer-7.4.1/bin/mri_synthseg \
+	mri_synthseg \
 	--i ${out_dir}/maps/Segmentation/magnitude.nii \
 	--o ${out_dir}/maps/Segmentation/ \
 	--vol ${out_dir}/maps/Segmentation/ss_volumes.csv \
@@ -29,10 +29,10 @@ fi
 if [ -e "${out_dir}/maps/flair.mnc" ]; then
 	echo -e "\nRunning SynthSeg on flair.mnc..."
 	
-	/opt/minc/bin/mnc2nii -quiet ${out_dir}/maps/flair.mnc ${out_dir}/maps/Segmentation/flair.nii 
+	mnc2nii -quiet ${out_dir}/maps/flair.mnc ${out_dir}/maps/Segmentation/flair.nii 
 
 	# Run synthseg 
-	/bilbo/usr/local/freesurfer-7.4.1/bin/mri_synthseg \
+	mri_synthseg \
 	--i ${out_dir}/maps/Segmentation/flair.nii \
 	--o ${out_dir}/maps/Segmentation/ \
 	--vol ${out_dir}/maps/Segmentation/ss_volumes_flair.csv \
