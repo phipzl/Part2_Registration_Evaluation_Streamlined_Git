@@ -114,7 +114,7 @@ export export_flag=0
 export B1_correction_flag=0
 
 # INITIALIZING
-#CHECK The flags now don't take an unused argument anymore (no : after the letter)
+#CHECK The flags now don't take an unused argument anymore (no : after the letter). Only the options with an argument use the : after the letter.
 while getopts 'o:a:B:d:e:f:k:l:n:N:r:s:t:bCqRSTuwx?' OPTION; do # These letters must stay in sync with the options
 	case $OPTION in
 
@@ -242,8 +242,10 @@ optional:
 -u  [UpsampledMaps_flag]	Create upsampled maps by zero-filling (in future more sophisticated methods might be implemented).
 -R  [RatioMaps_flag]		Create Ratio maps.
 -t	[T1 images] 			Format: DICOM. Folder of 3d T1-weighted acquisition containing DICOM files. needed for DICOM conversion here
--x	[dont_compress_spectra_flag]	Previously always on, now choose to NOT compress data using this flag.
--T	[T1_and_water_correction_flag]	For T1 correction based on presets and WREF correction based on WREF scan in Part 1 - needs segmentation, crlb masks. Also estimates metabolite concentrations!
+-x	[dont_compress_spectra_flag]
+				Previously always on, now choose to NOT compress data using this flag.
+-T	[T1_and_water_correction_flag]
+				For T1 correction based on presets and WREF correction based on WREF scan in Part 1 - needs segmentation, crlb masks. Also estimates metabolite concentrations!
 -B	[B1_path]				If this option is set, B1 correction is performed. Must be set in Part1 too.
 -e	[export/data conv.]		Requires double-digit argument that specifies whether brainlab conversion and neuronav conversion are run. First digit: Convert to niftis for Brainlab - yes or no? Second digit: Convert to neuronav DICOMS - yes (2D), yes (3D), or no. Valid arguments are thus 00 02 03 10 12 13. Default is 00.  Prerequisites: Brainlab conversion requires -t flag, NeuroNav conversion requires -C flag.
 
@@ -297,11 +299,6 @@ echo -e "\n\n1. Install Program\n\n"
 . ./InstallProgramPaths.sh
 echo "$local_folder"
 
-# Create directories
-#if [ ! -d $out_dir ]; then
-#	mkdir -p ${out_dir}
-#fi
-
 #CHECK these rm -f statements
 rm -f "${out_dir}/maps/magnitude"*.nii
 rm -f "${out_dir}/maps/csi_template"*.nii
@@ -313,6 +310,7 @@ mkdir "${out_dir}/maps/QualityAndOutlier_Clip"
 mkdir "${out_dir}/maps/Outlier_Clip"
 mkdir "${out_dir}/maps/Ratio"
 mkdir "${out_dir}/maps/Extra"
+
 #1.
 ############ Uncompress CoordFiles and Spectral Files ##############
 if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # Run only if the whole script is run
@@ -343,7 +341,7 @@ echo -e "\n\n2. READ CSI PARAMETERS AND I/O FOLDERS\n\n"
 ############ CREATE TISSUE CONTRIBUTION IMAGES OUT OF T1 IMAGE ############
 if [[ $segmentation_flag -eq 1 ]]; then
 	echo -e "\n\n3. CREATE TISSUE CONTRIBUTION IMAGES OUT OF T1 IMAGE \n\n"
-	#CHECK silently deleting Seg_temp folder and Segmentation .mnc files
+	#CHECK silently deleting Seg_temp folder and Segmentation .mnc files here
 	rm -rf "${out_dir}/maps/Seg_temp" 2>/dev/null
 	rm -r "${out_dir}/maps/Segmentation/"*.mnc 2>/dev/null
 	mkdir -p "${out_dir}/maps/Segmentation" "${out_dir}/maps/Seg_temp" "${out_dir}/maps/Seg_temp/Nifti"
@@ -456,9 +454,9 @@ case $dataconversion in
 
 esac
 
-date
 #### Neuronav conversion (requires the mask_using_CRLBs_flag)
 if [[ $convert_to_neuronav_flag -eq 1 ]]; then
+	date
 	echo -e "\n\n10.1 This is a NIFTI Conversion. Have a nice day! \n\n"
 	if [[ $convert_to_neuronav_value -eq 2 ]]; then
 		echo -e "Prepare files for neuronav transfer. 2D MODE! \n\n"
@@ -474,9 +472,9 @@ fi
 
 # read -rp "NeuroNav conversion should be done... Please check!"
 
-date
 ### Brainlab conversion
 if [[ $convert_to_brainlab_flag -eq 1 ]]; then
+	date
 	echo -e "\n\n10.2 Generate DICOMS for Brainlab from NIFTIs.\n\n"
 	if [[ $T1w_flag -eq 1 ]]; then # Skip this script if the T1w_flag is not set to 1
 		echo "Starting DICOM Brainlab conversion (T1w_flag=$T1w_flag)."
@@ -551,11 +549,10 @@ rm -R -f "${out_dir}/maps/Seg_temp"
 cd "$curdir" || exit
 if [ $dont_compress_spectra_flag -eq 0 ]; then
 	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/ using data_compression.sh (running in the background).\n\n"
-	"${curdir}/Bash_Functions/DataCompression/data_compression.sh" -s 1 -w 1 -o "$out_dir" && echo "Compression of spectra completed." &  # v3 -> no output, ampersand -> runs in background
+	"${curdir}/Bash_Functions/DataCompression/data_compression.sh" -s 1 -w 1 -o "$out_dir" && echo "Compression of spectra completed." & # v3 -> no output, ampersand -> runs in background
 else
-	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/: SKIPPED.\n\n"		
+	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/: SKIPPED.\n\n"
 fi
-
 
 ############ WRITE THE SOURCECODE THAT WAS USED TO OUT-DIR ############
 echo -e "\n\n15. WRITE THE USED SOURCECODE TO out-dir.\n\n"
@@ -576,15 +573,11 @@ if [[ $MatlabFolderFound -eq 0 ]]; then
 	rsync -a --skip-compress="*" "$MatlabFunctionsFolder" "${local_folder}/UsedSourcecode" --exclude .git
 fi
 
-## Copy the Run-files one level above the program
-#abovecurdir=${curdir%/*}	# Delete the thing that follows the last /
-#cp $abovecurdir/Run*.sh $out_dir/UsedSourcecode
-
 # Copy the Parameter2.m file
 cp "${tmp_dir}/Parameter2.m" "${local_folder}/UsedSourcecode/Parameter2.m"
 # Remove all backup-files
-find "${local_folder}/UsedSourcecode" -name \*.*~ -type f -delete 2> /dev/null
-find "${local_folder}/UsedSourcecode" -name \*.git -type d -exec rm -r {} \; 2> /dev/null
+find "${local_folder}/UsedSourcecode" -name \*.*~ -type f -delete 2>/dev/null
+find "${local_folder}/UsedSourcecode" -name \*.git -type d -exec rm -r {} \; 2>/dev/null
 # Compress the folder
 if [ -e "${out_dir}/UsedSourcecode_Part2.tar.gz" ]; then
 	rm "${out_dir}/UsedSourcecode_Part2.tar.gz"
