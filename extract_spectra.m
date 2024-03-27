@@ -1,18 +1,16 @@
 %% 0. DEFINITIONS, PREPARATIONS
 
-close all; clearvars -except tmp_dir; clear functions;
+function extract_spectra(tmp_dir)
 
 %% 1. Run Parameter2.m
-fprintf('Checkpoint 1\n');
 
 
-run([tmp_dir '/Parameter2.m'])
+eval(fileread([tmp_dir '/Parameter2.m']))
 load([out_dir '/CombinedCSI.mat'],'mask'); % Add ",'csi')" if CombinedCSI.mat is used for spectra 
 load([out_dir '/Parameters.mat']);
 
 
 %% 2. Get the VOI size
-fprintf('Checkpoint 2\n');
 fn = transpose(fieldnames(Par.CSI));
 for fn_dummy = fn
     eval([fn_dummy{:} ' = Par.CSI.' fn_dummy{:} ';']);
@@ -37,7 +35,6 @@ else
 end
 
 %% 3. Get the ppm Range - decides wheter to use full range of spectra or only chosen region
-fprintf('Checkpoint 3\n');
 
 ppm_start = regexp(Par.LCMControl.PPMST,'\d*\.?\d*','match');
 ppm_start = str2num(ppm_start{:});
@@ -51,7 +48,6 @@ ppm_end = str2num(ppm_end{:});
 % % csi_fft = fftshift(fft(csi,[],4),4);
 
 %% 4. CREATE A LIST WITH ALL COORD-FILES
-fprintf('Checkpoint 4\n');
 
 cur_dir = cd(sprintf('%s/spectra/CoordFiles',local_folder));                                    % save current directory and then go to directory out_dir_spectra
 coord_list = struct2cell(dir(sprintf('%s/spectra/CoordFiles/*.coord',local_folder)));           % dir(folder) creates a struct of all matching files; the structure fields are: name, date, bytes, isdir, datenum; create a cell out of struct
@@ -60,7 +56,6 @@ cd(sprintf('%s',cur_dir));
    
 
 %% 5. READ SPECTRA OF ALL COORD files
-fprintf('Checkpoint 5\n');
 
 %determin number of LCmodel spectral sample points
 extract_samples = fileread(sprintf('%s/spectra/CoordFiles/%s', local_folder, coord_list{5})); % for some reason, in first coord files, there are no data...
@@ -80,13 +75,11 @@ ppm_axis_last = ceil((ppm_start-ppm_end_value)/((ppm_start-ppm_end)/LCmodel_samp
 end
 
 %% 6. Read in mask.raw 
-fprintf('Checkpoint 6\n');
 
 mask_bin = read_RawFiles([out_dir '/maps/mask.raw'],size(mask,1),size(mask,2),size(mask,3),'float32');
 %rotate it by 90 degrees
 %mask_bin = rot90(mask_bin,-1);
 %% 7. Create dummy matrices
-fprintf('Checkpoint 7\n');
 
 %preallocate memory for data - thats faster
 ppm_axis    = NaN(size(mask,1),size(mask,2),size(mask,3),LCmodel_samples);
@@ -95,7 +88,6 @@ spectra_f   = NaN(size(mask,1),size(mask,2),size(mask,3),LCmodel_samples);
 baseline    = zeros(size(mask,1),size(mask,2),size(mask,3),LCmodel_samples);
           
 %% 8. Apply mask
-fprintf('Checkpoint 8\n');
 %%%% if full FOV is used, export spectra solely within brain mask %%%%%%%%%%%
 %%%% If VOI exists, only spectra within VOI are exported          %%%%%%%%%%%
 
@@ -121,7 +113,6 @@ end
 % end
 
 %% 9. read COORD files and store data in matrix
-fprintf('Checkpoint 9\n');
 % Differ between 2D and 3D data
 if (ThreeD_flag == 0)
     z=1;
@@ -375,4 +366,5 @@ else
     end
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     %%%%%%%%%%%%%%%%%%%%%%    CORONAL SLICES - end  %%%%%%%%%%%%%%%%%%%%%%%
+end
 end
