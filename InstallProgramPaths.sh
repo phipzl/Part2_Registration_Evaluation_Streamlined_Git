@@ -18,6 +18,8 @@ export matlabp='/bilbo/usr/local/matlab2017b/bin/matlab'
 # Install Minc-Tools or include all the paths so that the script knows rawtominc, mincmath, dcm2mnc etc.
  . /opt/minc/minc-toolkit-config.sh
 
+export PATH=/opt/minc/bin/:$PATH #CHECK use this to add minc tools to path
+
 # MATLAB Functions Folder
 LocalMatDir=`pwd`
 if [ -d $LocalMatDir/Matlab_Functions ]; then
