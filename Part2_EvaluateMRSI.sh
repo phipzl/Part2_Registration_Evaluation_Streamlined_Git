@@ -401,7 +401,7 @@ fi
 #8.
 ############ PERFORM SEGMENTATION AND MASKING with CRLBs ############
 if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
-	echo -e "\n\n8.A Generate masked mnc files.\n\n"
+	echo -e "\n\n8. Generate masked mnc files.\n\n"
 	./Bash_Functions/Masking/GH_MRSI_automatic_map_masking_with_CRLBS_v10.sh
 fi
 
@@ -561,32 +561,33 @@ fi
 ############ WRITE THE SOURCECODE THAT WAS USED TO OUT-DIR ############
 echo -e "\n\n15. WRITE THE USED SOURCECODE TO out-dir.\n\n"
 
-# Copy Matlab Functions
-MatlabFolderFound=$(find "${local_folder}/UsedSourcecode" -maxdepth 2 -type d -name 'Matlab_Functions' | grep -c Matlab_Functions)
-if [[ $MatlabFolderFound -eq 0 ]]; then
-	rsync -a --skip-compress="*" "$MatlabFunctionsFolder" "${local_folder}/UsedSourcecode" --exclude .git
-fi
-
 # Copy Program where this program lies in
 curdir_folder=${curdir##*/}
 mkdir -p "$local_folder/UsedSourcecode/$curdir_folder"
-rsync -a --skip-compress="*" "$curdir"/* "${local_folder}/UsedSourcecode/${curdir_folder}" --exclude .git --exclude "$tmp_dir"
+rsync -a --skip-compress="*" "$curdir"/* "${local_folder}/UsedSourcecode/${curdir_folder}" --exclude .git --exclude "$tmp_dir" --no-owner --no-group
+
+# Copy Matlab Functions
+MatlabFolderFound=$(find "${local_folder}/UsedSourcecode" -maxdepth 2 -type d -name 'Matlab_Functions' | grep -c Matlab_Functions)
+if [[ $MatlabFolderFound -eq 0 ]]; then
+	rsync -a --skip-compress="*" "$MatlabFunctionsFolder" "${local_folder}/UsedSourcecode" --exclude .git --no-owner --no-group
+fi
 
 # Remove all backup-files from UsedSourcecode folder
 find "${local_folder}/UsedSourcecode" -name \*.*~ -type f -delete 2>/dev/null
 find "${local_folder}/UsedSourcecode" -name \*.git -type d -exec rm -r {} \; 2>/dev/null
 
+# Copy the Parameter2.m file and logfile
 cp "${tmp_dir}/Parameter2.m" "${local_folder}/UsedSourcecode/Parameter2.m"
-cp "$logfile" "${out_path}/UsedSourcecode/logfile.log"
+cp "$logfile" "${local_folder}/UsedSourcecode/logfile.log"
+
 # Compress the folder
 if [ -e "${out_dir}/UsedSourcecode_Part2.tar.gz" ]; then
 	rm "${out_dir}/UsedSourcecode_Part2.tar.gz"
 fi
 cd "$local_folder" || exit
-
 tar cfz "${local_folder}/UsedSourcecode_Part2.tar.gz" UsedSourcecode
-# Go back to the original folder
 cd "$curdir" || exit
+
 # Delete the uncompressed stuff
 rm -R -f "${local_folder}/UsedSourcecode"
 if [[ ! "$local_folder" == "$out_dir" ]]; then
@@ -594,8 +595,8 @@ if [[ ! "$local_folder" == "$out_dir" ]]; then
 fi
 
 # Copy the logfile and remove the tmp_dir as last step
-echo "Copy logfile from $logfile to $local_folder"
+echo "Copy logfile from ${logfile} to ${local_folder}/logfile_part2.log"
 cp "$logfile" "${local_folder}/logfile_part2.log"
-# rm -R "$abs_tmp_dir"
+rm -R "$abs_tmp_dir"
 
 TerminateProgram $DebugFlag
