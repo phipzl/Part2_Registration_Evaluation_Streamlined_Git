@@ -292,12 +292,16 @@ fi
 
 # Set Part2 Directory
 curdir=$(pwd)
-echo "$curdir"
+echo ""
+echo "Folders Configuration"
+echo "curdir: ${curdir}"
+echo "local_folder: ${local_folder}"
+echo "out_dir: ${out_dir}"
+echo "abs_tmp_dir: ${abs_tmp_dir}"
 
 # 1. Install Paths etc.
 echo -e "\n\n1. Install Program\n\n"
 . ./InstallProgramPaths.sh
-echo "$local_folder"
 
 #CHECK these rm -f statements
 rm -f "${out_dir}/maps/magnitude"*.nii
@@ -556,16 +560,6 @@ fi
 
 ############ WRITE THE SOURCECODE THAT WAS USED TO OUT-DIR ############
 echo -e "\n\n15. WRITE THE USED SOURCECODE TO out-dir.\n\n"
-# Copy the logfile
-echo "Copy logfile from $logfile to $local_folder"
-cp "$logfile" "${local_folder}/logfile_part2.log"
-cp "$logfile" "${out_path}/UsedSourcecode/logfile.log"
-
-# Copy Program where this program lies in
-curdir_folder=${curdir##*/}
-mkdir -p "$local_folder/UsedSourcecode/$curdir_folder"
-rsync -a --skip-compress="*" "$curdir"/* "${local_folder}/UsedSourcecode/${curdir_folder}" --exclude .git --exclude "$tmp_dir"
-rm -R "$abs_tmp_dir"
 
 # Copy Matlab Functions
 MatlabFolderFound=$(find "${local_folder}/UsedSourcecode" -maxdepth 2 -type d -name 'Matlab_Functions' | grep -c Matlab_Functions)
@@ -573,11 +567,17 @@ if [[ $MatlabFolderFound -eq 0 ]]; then
 	rsync -a --skip-compress="*" "$MatlabFunctionsFolder" "${local_folder}/UsedSourcecode" --exclude .git
 fi
 
-# Copy the Parameter2.m file
-cp "${tmp_dir}/Parameter2.m" "${local_folder}/UsedSourcecode/Parameter2.m"
-# Remove all backup-files
+# Copy Program where this program lies in
+curdir_folder=${curdir##*/}
+mkdir -p "$local_folder/UsedSourcecode/$curdir_folder"
+rsync -a --skip-compress="*" "$curdir"/* "${local_folder}/UsedSourcecode/${curdir_folder}" --exclude .git --exclude "$tmp_dir"
+
+# Remove all backup-files from UsedSourcecode folder
 find "${local_folder}/UsedSourcecode" -name \*.*~ -type f -delete 2>/dev/null
 find "${local_folder}/UsedSourcecode" -name \*.git -type d -exec rm -r {} \; 2>/dev/null
+
+cp "${tmp_dir}/Parameter2.m" "${local_folder}/UsedSourcecode/Parameter2.m"
+cp "$logfile" "${out_path}/UsedSourcecode/logfile.log"
 # Compress the folder
 if [ -e "${out_dir}/UsedSourcecode_Part2.tar.gz" ]; then
 	rm "${out_dir}/UsedSourcecode_Part2.tar.gz"
@@ -592,5 +592,10 @@ rm -R -f "${local_folder}/UsedSourcecode"
 if [[ ! "$local_folder" == "$out_dir" ]]; then
 	cp "${local_folder}/UsedSourcecode_Part2.tar.gz" "${out_dir}/UsedSourcecode_Part2.tar.gz"
 fi
+
+# Copy the logfile and remove the tmp_dir as last step
+echo "Copy logfile from $logfile to $local_folder"
+cp "$logfile" "${local_folder}/logfile_part2.log"
+# rm -R "$abs_tmp_dir"
 
 TerminateProgram $DebugFlag
