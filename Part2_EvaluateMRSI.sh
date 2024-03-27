@@ -129,6 +129,10 @@ while getopts 'o:a:B:d:e:f:k:l:n:N:r:s:t:bCqRSTuwx?' OPTION; do # These letters 
 		export compute_SNR_ControlFile_flag=1
 		export compute_SNR_ControlFile="$OPTARG"
 		;;
+	b)
+		export segmentation_flag=1
+		export segmentation_options="$OPTARG"
+		;;
 	B)
 		export B1_correction_flag=1
 		export B1_path="$OPTARG"
@@ -174,9 +178,6 @@ while getopts 'o:a:B:d:e:f:k:l:n:N:r:s:t:bCqRSTuwx?' OPTION; do # These letters 
 		export T1w_path="$OPTARG"
 		;;
 
-	b)
-		export segmentation_flag=1
-		;;
 	C)
 		export mask_using_CRLBs_flag=1
 		;;
@@ -215,9 +216,9 @@ optional:
 -d	[print_indiv..._flag]   If this option is set, the SNR gets computed by our own program. If the
 				print_individual_spectra_flag=1 (by using option -d 1) all spectra for 
 				computing the SNR are printed.
--b	[segmentation_matrix_size]
+-b	[segmentation_option]
 				If segmentation to GM, WM and CSF should be performed.
-
+				Optionally, set segmentation_option to \"[synthseg]\".
 -s	[CRLB_treshold_value]	User can set the treshold value for CRLB in the metabolic maps
 -n	[SNR_treshold_value]    If this option is set (user set the value of SNR threshold after the flag),
 				SNR binary mask is computed either for LC model SNR or (if the -d flag is set) for
@@ -351,7 +352,10 @@ if [[ $segmentation_flag -eq 1 ]]; then
 	mkdir -p "${out_dir}/maps/Segmentation" "${out_dir}/maps/Seg_temp" "${out_dir}/maps/Seg_temp/Nifti"
 
 	./Bash_Functions/Segmentation/segmentation.sh
-	# ./Bash_Functions/Segmentation/synthseg.sh 			# Using SynthSeg from FreeSurfer 7.4.1 #TODO create option or check if command is available since this requires additional dependencies
+	if [[ $segmentation_options == *"synth"* ]]; then
+		echo -e "\n\n3.1 RUNNING SYNTHSEG\n\n"
+		./Bash_Functions/Segmentation/synthseg.sh	# Using SynthSeg from FreeSurfer 7.4.1
+	fi
 
 	${matlabp} -r "addpath(genpath('${MatlabFunctionsFolder}')); segmentation_simple('${abs_tmp_dir}'); exit" -nodisplay
 	echo -e "\n\n3. DEBUG -convert templates \n\n"

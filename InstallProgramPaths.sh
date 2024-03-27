@@ -18,7 +18,7 @@ export matlabp='/bilbo/usr/local/matlab2017b/bin/matlab'
 # Install Minc-Tools or include all the paths so that the script knows rawtominc, mincmath, dcm2mnc etc.
  . /opt/minc/minc-toolkit-config.sh
 
-export PATH=/opt/minc/bin/:$PATH #CHECK use this to add minc tools to path
+export PATH=/opt/minc/bin/:/bilbo/usr/local/freesurfer-7.4.1/bin/mri_synthseg:$PATH #CHECK use this to add these tools to keep the rest system independent
 
 # MATLAB Functions Folder
 LocalMatDir=`pwd`
