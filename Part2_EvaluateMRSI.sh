@@ -382,7 +382,7 @@ if [[ $segmentation_flag -eq 1 ]]; then
 		./Bash_Functions/Segmentation/synthseg.sh # Using SynthSeg from FreeSurfer 7.4.1
 	fi
 
-	${matlabp} -r "addpath(genpath('${MatlabFunctionsFolder}')); segmentation_simple('${abs_tmp_dir}'); exit" -nodisplay
+	${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); segmentation_simple('${abs_tmp_dir}')"
 	echo -e "\n\n3. DEBUG -convert templates \n\n"
 	./raw2mnc_seg.sh
 	echo -e "\n\n3. DEBUG -end of convert templates \n\n"
@@ -396,9 +396,9 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # 
 	echo -e "\n\n4. READ LCMODEL RESULTS AND STORE THEM INTO *.raw!\n\n"
 	if [ -d "${out_dir}/water_spectra" ]; then
 		echo -e "\n\n Read LCModel water results and store them into RAW\n\n"
-		${matlabp} -r "addpath(genpath('${MatlabFunctionsFolder}')); extract_met_maps('${abs_tmp_dir}'); exit" -nodisplay
+		${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); extract_met_maps('${abs_tmp_dir}')"
 	fi
-	${matlabp} -r "addpath(genpath('${MatlabFunctionsFolder}')); extract_met_maps('${abs_tmp_dir}'); exit" -nodisplay
+	${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); extract_met_maps('${abs_tmp_dir}')"
 fi
 
 #5.
@@ -407,7 +407,7 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # 
 	if [[ $spectra_stack_flag -eq 1 ]]; then
 		echo -e "\n\n5. READ *.coord FILES AND DISPLAY STACK OF SPECTRA IN *.eps!\n\n"
 		mkdir -p "${out_dir}/figures"
-		${matlabp} -r "addpath(genpath('${MatlabFunctionsFolder}')); extract_spectra('${abs_tmp_dir}'); exit" -nodisplay
+		${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); extract_spectra('${abs_tmp_dir}')"
 	fi
 fi
 
@@ -538,7 +538,7 @@ fi
 # Create Spectrum-Nifti files (Nifti-files with the spectrum and Fit as time-courses)
 echo -e "\n\nCreate Spectral NiftiMap.\n\n"
 if [[ $SpectralMap_flag -eq 1 ]]; then
-	${matlabp} -r "addpath(genpath('${MatlabFunctionsFolder}')); CreateSpectralNiftiMap('${abs_tmp_dir}'); exit" -nodisplay
+	${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); CreateSpectralNiftiMap('${abs_tmp_dir}')"
 fi
 
 #11. Compress the SNR_Computations/failed and /succeeded folders
