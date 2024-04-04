@@ -115,7 +115,7 @@ export B1_correction_flag=0
 
 # INITIALIZING
 #CHECK The flags now don't take an unused argument anymore (no : after the letter). Only the options with an argument use the : after the letter.
-while getopts 'o:a:B:d:e:f:k:l:n:N:r:s:t:bCqRSTuwx?' OPTION; do # These letters must stay in sync with the options
+while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:t:CqRSTuwx?' OPTION; do # These letters must stay in sync with the options
 	case $OPTION in
 
 	#mandatory
