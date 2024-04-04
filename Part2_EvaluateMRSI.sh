@@ -206,49 +206,74 @@ while getopts 'o:a:B:d:e:f:k:l:n:N:r:s:t:bCqRSTuwx?' OPTION; do # These letters 
 
 	?)
 		printf "
-
 Usage: %s
 
 mandatory:
 -o	[output directory]
 
-optional: 
--d	[print_indiv..._flag]   If this option is set, the SNR gets computed by our own program. If the
-				print_individual_spectra_flag=1 (by using option -d 1) all spectra for 
-				computing the SNR are printed.
+optional:
+-a	[Control file]
+		Compute SNR with home-brewed script.
 -b	[segmentation_option]
-				If segmentation to GM, WM and CSF should be performed.
-				Optionally, set segmentation_option to \"[synthseg]\".
--s	[CRLB_treshold_value]	User can set the treshold value for CRLB in the metabolic maps
--n	[SNR_treshold_value]    If this option is set (user set the value of SNR threshold after the flag),
-				SNR binary mask is computed either for LC model SNR or (if the -d flag is set) for
-				custom SNR computation method and LCmodel            
--f	[FWHM_treshold_value]   If this option is set (user set the value of FWHM threshold after the flag),
-				FWHM binary mask is computed from LCmodel results
--a	[Control file] Compute SNR with home-brewed script.
--l	[local_folder] Perform some of the file-heavy tasks in \$local_folder/tmpx (x=1,2,3,...) instead of on \$out_dir
-                directly. This is faster, and if \$out_dir is mounted via nfs4, writing directly to \$out_dir
-                can lead to timeouts and terrible zombie processes. 
--k	[spectra_stack_range]	If this option is set, the .Coord files from LCmodel are used to create stacks of spectra
-				to visualize the fit in corresponding voxels (results stored in form of .eps)
-      			user can set the starting point of range for stack of spectra for display purposes (in ppm)
-				user can set the ending point of range for stack of spectra for display purposes (in ppm)
-				Options: \"['fullrange']\", \"[ppm_start; ppm_end]\"
--r	[non_lin_reg_type]		If this option is set, the non-linear registration is computed using minctools, Options: -r \"MNI305\", \"MNI152\"
--w	[compute_reg_only_flag] If this option is set, only the non-linear registration is computed. 
--q	[compute_seg_only_flag] If this option is set, only the segmentation is computed. 
--C	[mask_using_CRLBs_flag]
--N  [\"Nifti\" or \"Both\"] Only create nifti-files. If \"Both\" option is used, create minc and nifti. If -N option is not used, creat only mnc files.
--S  [SpectralMap_flag] 		Create a nifti-file with a map of the LCModel-spectra and -fits to view with freeview as timeseries.\nNeeds freesurfer-linux-centos7_x86_64-dev-20181113-8abd50c, and MATLAB version > R2017b. Can only be used with -N option.
--u  [UpsampledMaps_flag]	Create upsampled maps by zero-filling (in future more sophisticated methods might be implemented).
--R  [RatioMaps_flag]		Create Ratio maps.
--t	[T1 images] 			Format: DICOM. Folder of 3d T1-weighted acquisition containing DICOM files. needed for DICOM conversion here
--x	[dont_compress_spectra_flag]
-				Previously always on, now choose to NOT compress data using this flag.
--T	[T1_and_water_correction_flag]
-				For T1 correction based on presets and WREF correction based on WREF scan in Part 1 - needs segmentation, crlb masks. Also estimates metabolite concentrations!
--B	[B1_path]				If this option is set, B1 correction is performed. Must be set in Part1 too.
--e	[export/data conv.]		Requires double-digit argument that specifies whether brainlab conversion and neuronav conversion are run. First digit: Convert to niftis for Brainlab - yes or no? Second digit: Convert to neuronav DICOMS - yes (2D), yes (3D), or no. Valid arguments are thus 00 02 03 10 12 13. Default is 00.  Prerequisites: Brainlab conversion requires -t flag, NeuroNav conversion requires -C flag.
+		If segmentation to GM, WM and CSF should be performed.
+		Optionally, set segmentation_option to \"synthseg\".
+-B	[B1_path]
+		If this option is set, B1 correction is performed. Must be set in Part1 too.
+-d	[print_indiv..._flag]
+		If this option is set, the SNR gets computed by our own program. If the
+		print_individual_spectra_flag=1 (by using option -d 1) all spectra for
+		computing the SNR are printed.
+-e	[export/data conv.]
+		Requires double-digit argument that specifies whether brainlab conversion and neuronav conversion are run.
+		First digit: Convert to niftis for Brainlab - yes or no?
+		Second digit: Convert to neuronav DICOMS - yes (2D), yes (3D), or no.
+		Valid arguments are thus 00 02 03 10 12 13. Default is 00.
+		Prerequisites: Brainlab conversion requires -t flag, NeuroNav conversion requires -C flag.
+-f	[FWHM_treshold_value]
+		If this option is set (user set the value of FWHM threshold after the flag),
+		FWHM binary mask is computed from LCmodel results
+-k	[spectra_stack_range]
+		If this option is set, the .Coord files from LCmodel are used to create stacks of spectra
+		to visualize the fit in corresponding voxels (results stored in form of .eps)
+		user can set the starting point of range for stack of spectra for display purposes (in ppm)
+		user can set the ending point of range for stack of spectra for display purposes (in ppm)
+		Options: \"['fullrange']\", \"[ppm_start; ppm_end]\"
+-l	[local_folder]
+		Perform some of the file-heavy tasks in \$local_folder/tmpx (x=1,2,3,...) instead of on \$out_dir
+		directly. This is faster, and if \$out_dir is mounted via nfs4, writing directly to \$out_dir
+		can lead to timeouts and terrible zombie processes.
+-n	[SNR_treshold_value]
+		If this option is set (user set the value of SNR threshold after the flag),
+		SNR binary mask is computed either for LC model SNR or (if the -d flag is set) for
+		custom SNR computation method and LCmodel
+-N	[\"Nifti\" or \"Both\"]
+		Only create nifti-files. If \"Both\" option is used, create minc and nifti.
+		If -N option is not used, creat only mnc files.
+-r	[non_lin_reg_type]
+		If this option is set, the non-linear registration is computed using minctools
+		Options: -r \"MNI305\", \"MNI152\"
+-s	[CRLB_treshold_value]
+		User can set the treshold value for CRLB in the metabolic maps
+-t	[T1 images]
+		Format: DICOM. Folder of 3d T1-weighted acquisition containing DICOM files. needed for DICOM conversion here
+
+Flags:
+-C	Mask using CRLBs.
+-q	Compute Segmentation only.
+-R	Create Ratio Maps.
+-S	Spectral Map.
+		Create a nifti-file with a map of the LCModel-spectra and -fits to view with freeview as timeseries.
+		Can only be used with -N option.
+		Needs freesurfer-linux-centos7_x86_64-dev-20181113-8abd50c, and MATLAB version > R2017b.
+-T	T1 and Water Correction.
+		For T1 correction based on presets and WREF correction based on WREF scan in Part 1
+		Also estimates metabolite concentrations!
+		Needs segmentation, crlb masks
+-u	Upsample Maps.
+		Create upsampled maps by zero-filling (in future more sophisticated methods might be implemented).
+-w	Compute the non-linear registration only.
+-x	Do not compress Spectra.
+		Previously always on, now choose to NOT compress data using this flag.
 
 " $(basename $0) >&2
 
@@ -354,7 +379,7 @@ if [[ $segmentation_flag -eq 1 ]]; then
 	./Bash_Functions/Segmentation/segmentation.sh
 	if [[ $segmentation_options == *"synth"* ]]; then
 		echo -e "\n\n3.1 RUNNING SYNTHSEG\n\n"
-		./Bash_Functions/Segmentation/synthseg.sh	# Using SynthSeg from FreeSurfer 7.4.1
+		./Bash_Functions/Segmentation/synthseg.sh # Using SynthSeg from FreeSurfer 7.4.1
 	fi
 
 	${matlabp} -r "addpath(genpath('${MatlabFunctionsFolder}')); segmentation_simple('${abs_tmp_dir}'); exit" -nodisplay
