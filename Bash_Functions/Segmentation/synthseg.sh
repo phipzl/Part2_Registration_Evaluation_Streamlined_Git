@@ -9,7 +9,7 @@ if [ -e "${out_dir}/maps/magnitude.mnc" ]; then
 	mnc2nii -quiet "${out_dir}/maps/magnitude.mnc" "${out_dir}/maps/Segmentation/magnitude.nii"
 
 	# Run synthseg
-	mri_synthseg \
+	$synthsegp \
 		--i "${out_dir}/maps/Segmentation/magnitude.nii" \
 		--o "${out_dir}/maps/Segmentation/" \
 		--vol "${out_dir}/maps/Segmentation/ss_volumes.csv" \
@@ -30,7 +30,7 @@ if [ -e "${out_dir}/maps/flair.mnc" ]; then
 	mnc2nii -quiet "${out_dir}/maps/flair.mnc" "${out_dir}/maps/Segmentation/flair.nii"
 
 	# Run synthseg
-	mri_synthseg \
+	$synthsegp \
 		--i "${out_dir}/maps/Segmentation/flair.nii" \
 		--o "${out_dir}/maps/Segmentation/" \
 		--vol "${out_dir}/maps/Segmentation/ss_volumes_flair.csv" \

@@ -47,15 +47,18 @@ TerminateProgram() {
 	echo -e "\n\n\n\t\tE N D\n\n\n"
 }
 
-# -1.1 Debug flag
+# -1.0 Debug flag
 DebugFlag=0
+
+# -1.1 Install Paths etc.
+echo -e "Install Program\n\n"
+source "$(dirname "${BASH_SOURCE[0]}")/InstallProgramPaths.sh"
 
 # -1.2 Change to directory of script
 calldir=$(pwd)
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit
 
 # -1.3 Create directories
-tmp_trunk="${calldir}/tmp" #CHECK changing the tmp dir to the calldir instead of the script dir
 tmp_num=1
 tmp_dir="${tmp_trunk}${tmp_num}"
 while [ -d "$tmp_dir" ]; do
@@ -325,10 +328,6 @@ echo "local_folder: ${local_folder}"
 echo "out_dir: ${out_dir}"
 echo "abs_tmp_dir: ${abs_tmp_dir}"
 
-# 1. Install Paths etc.
-echo -e "\n\n1. Install Program\n\n"
-. ./InstallProgramPaths.sh
-
 #CHECK these rm -f statements
 rm -f "${out_dir}/maps/magnitude"*.nii
 rm -f "${out_dir}/maps/csi_template"*.nii
@@ -344,7 +343,7 @@ mkdir "${out_dir}/maps/Extra"
 #1.
 ############ Uncompress CoordFiles and Spectral Files ##############
 if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # Run only if the whole script is run
-	echo -e "\n\nUncompress the coord files\n"
+	echo -e "\n\n1. Uncompress the coord files\n"
 	if [ ! -d "${local_folder}/spectra/CoordFiles" ]; then
 		if [ -e "${out_dir}/CoordFiles.tar.gz" ]; then
 			printf "\nUncompress Coordfiles ... "
