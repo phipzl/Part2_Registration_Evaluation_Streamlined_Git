@@ -27,6 +27,8 @@ else
 fi
 
 
+export rawtomincp="/opt/minc/1.9.17/bin/rawtominc"
+export minctorawp="/opt/minc/1.9.17/bin/minctoraw"
 
 
 ###prep nc1: /opt/minc/1.9.17/minc-toolkit-config.sh    export matlabp='/usr/local/MATLAB/R2019b/bin/matlab'
