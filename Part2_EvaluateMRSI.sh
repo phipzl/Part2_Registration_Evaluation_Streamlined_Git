@@ -448,7 +448,7 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then   
 fi
 
 
-# TODO N3 not working
+#7. TODO N3 not working
 ############ PERFORM N3 INTENSITY CORRECTION OF MAGNITUDE.MNC ############
 #if [[ $non_lin_reg_flag -eq 1 ]]; then
 #	echo -e "\n\n9. PERFORM N3 INTENSITY CORRECTION OF MAGNITUDE.MNC\n\n"
@@ -462,15 +462,15 @@ if [[ $non_lin_reg_flag -eq 1 ]]; then
 	./Bash_Functions/Coreg/coregistration.sh
 fi
 
-#9
-###GH: add nifti conversion and neuronav preparation
+#9.
+############ PERFORM ADDITIONAL MASKING OF METABOLIC MAPS BASED ON SNR/FWHM AND (FROM NAA/CR) CRLBs ############ (FROM METABOLITES)
 if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
 	echo -e "\n\n9.A Generate masked mnc files.\n\n"
 	./Bash_Functions/Masking/GH_MRSI_automatic_map_masking_with_CRLBS_v10.sh
 fi
 
-#10
-###GH: add nifti conversion and neuronav preparation
+#10.
+############ NIFTI CONVERSION AND EXPORT FOR NEURONAVIGATION ############
 
 date
 if [[ $T1_and_water_correction_flag -eq 1 ]]; then
@@ -548,7 +548,8 @@ if [[ $convert_to_brainlab_flag -eq 1 ]]; then
 	fi
 fi
 
-#11. Compress the SNR_Computations/failed and /succeeded folders
+#11. 
+############ Compress the SNR_Computations/failed and /succeeded folders ############
 if [[ $compute_SNR_flag -eq 1 ]]; then
 	echo -e "\n\n11. COMPRESS the SNR computation output.\n\n"
 	# jump to the folder
@@ -567,7 +568,8 @@ fi
 
 
 
-#12. Compress the CoordFiles
+#12.
+############ Compress the CoordFiles ############
 if [ -d "${local_folder}/spectra/CoordFiles" ]; then
 	echo -e "\n\n12. COMPRESS THE CoordFiles.\n\n"
 	# jump to the folder
@@ -585,7 +587,8 @@ else
 	echo -e "\n\n12. COMPRESS the CoordFiles: SKIPPED.\n\n"
 fi
 
-#13. Remove Seg_temp
+#13.
+############ Remove Seg_temp ############
 echo -e "\n\n13. REMOVE Seg_temp FOLDER.\n\n"
 rm -R -f ${out_dir}/maps/Seg_temp
 cd $curdir
@@ -598,7 +601,7 @@ else
 	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/: SKIPPED.\n\n"		
 fi
 
-
+#14.
 ############ WRITE THE SOURCECODE THAT WAS USED TO OUT-DIR ############
 echo -e "\n\n10. WRITE THE USED SOURCECODE TO out-dir.\n\n"
 
