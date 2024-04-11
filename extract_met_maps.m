@@ -834,25 +834,14 @@ end
 
 %% 20. PERFORM B1 Correction (added by PL in Oct 2021)
 fprintf('\nB1 correction section\n');
-B1_correction_flag
 if B1_correction_flag == 1
 	if ~mod(WaterRefState,2) 		% if WaterRefState is 0 or 2 or 4, do: 
 		B1_Correction_Script;
-	%	fprintf('\n\nCalling B1correction.m.\n');
-	%	[CorrectionMaps, CorrectionMaps_T1only] = B1correction(tmp_dir, out_dir);
-	%
-	%	B1corr_dir = sprintf('%s/maps/CorrectionMaps/B1c',out_dir);
-	%	mkdir(B1corr_dir)
-	%	WriteB1CorrectionMaps(CorrectionMaps, B1corr_dir, 'B1_');
-	%
-	%	T1corr_dir = sprintf('%s/maps/CorrectionMaps/T1c',out_dir);
-	%	mkdir(T1corr_dir)
-	%	WriteB1CorrectionMaps(CorrectionMaps_T1only, T1corr_dir, 'T1_');
 	else 
 		fprintf('\nSkipping B1correction.m for WaterRefState %i.\n', WaterRefState);
 	end
 else
-	fprintf('\nSkipping B1correction.m because the flag is not set (B1_correction_flag = %i).\n', B1_correction_flag);
+	fprintf('\nSkipping B1correction.m (B1_correction_flag = %i).\n', B1_correction_flag);
 end
 
 %% Clean up
