@@ -466,7 +466,7 @@ fi
 ############ PERFORM ADDITIONAL MASKING OF METABOLIC MAPS BASED ON SNR/FWHM AND (FROM NAA/CR) CRLBs ############ (FROM METABOLITES)
 if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
 	echo -e "\n\n9.A Generate masked mnc files.\n\n"
-	./Bash_Functions/Masking/Met_Map_Masking.sh
+	./Bash_Functions/Masking/Met_Map_Masking.sh -o $out_dir 	# defaults to "-s 2.5 -f 0.15 -c 40"
 fi
 
 #10.
