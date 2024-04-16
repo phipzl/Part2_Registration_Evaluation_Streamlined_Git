@@ -16,6 +16,8 @@ export synthsegp='/bilbo/usr/local/freesurfer-7.4.1/bin/mri_synthseg'
 . /opt/minc/minc-toolkit-config.sh
 
 export PATH=/opt/minc/bin/:$PATH
+export rawtomincp='rawtominc'
+export minctorawp='minctoraw'
 
 # MATLAB Functions Folder
 LocalMatDir=$(pwd)
@@ -29,5 +31,3 @@ fi
 tmp_trunk="/ceph/mri.meduniwien.ac.at/scratch/radiology/nobackup/tmp_MRSI_processing/Part2/tmp"
 # tmp_trunk="$(pwd)/tmp"
 export tmp_trunk
-
-###prep nc1: /opt/minc/1.9.17/minc-toolkit-config.sh    export matlabp='/usr/local/MATLAB/R2019b/bin/matlab'

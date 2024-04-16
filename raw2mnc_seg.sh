@@ -4,8 +4,8 @@
 csilate="$out_dir/maps/csi_template.mnc"
 echo -e "\nUsing this CSI template in raw2mnc_seg.sh:\n$csilate\n"
 
-rawtominc -float -clobber -like "${out_dir}/maps/Seg_temp/template_bet_pve_1.mnc" -input "${out_dir}/maps/Seg_temp/WM_CSI_map.raw" "${out_dir}/maps/Seg_temp/WM_CSI_map_tmp.mnc"
-rawtominc -float -clobber -like "${out_dir}/maps/Seg_temp/template_bet_pve_2.mnc" -input "${out_dir}/maps/Seg_temp/GM_CSI_map.raw" "${out_dir}/maps/Seg_temp/GM_CSI_map_tmp.mnc"
+$rawtomincp -float -clobber -like "${out_dir}/maps/Seg_temp/template_bet_pve_1.mnc" -input "${out_dir}/maps/Seg_temp/WM_CSI_map.raw" "${out_dir}/maps/Seg_temp/WM_CSI_map_tmp.mnc"
+$rawtomincp -float -clobber -like "${out_dir}/maps/Seg_temp/template_bet_pve_2.mnc" -input "${out_dir}/maps/Seg_temp/GM_CSI_map.raw" "${out_dir}/maps/Seg_temp/GM_CSI_map_tmp.mnc"
 
 # From csilate - read the information needed for mincresampling the T1
 step_csi=$(mincinfo "$csilate" -attvalue xspace:step -attvalue yspace:step -attvalue zspace:step)
@@ -56,14 +56,14 @@ bash "${out_dir}/maps/Seg_temp/resampletoCSI1.txt"
 bash "${out_dir}/maps/Seg_temp/resampletoCSI2.txt"
 
 ### to account for different direction cosines
-minctoraw -nonormalize -float -range 0 1 "${out_dir}/maps/Seg_temp/WM_CSI_map_tmp2.mnc" >"${out_dir}/maps/Extra/WM_CSI_map_tmp.raw"
-minctoraw -nonormalize -float -range 0 1 "${out_dir}/maps/Seg_temp/GM_CSI_map_tmp2.mnc" >"${out_dir}/maps/Extra/GM_CSI_map_tmp.raw"
+$minctorawp -nonormalize -float -range 0 1 "${out_dir}/maps/Seg_temp/WM_CSI_map_tmp2.mnc" >"${out_dir}/maps/Extra/WM_CSI_map_tmp.raw"
+$minctorawp -nonormalize -float -range 0 1 "${out_dir}/maps/Seg_temp/GM_CSI_map_tmp2.mnc" >"${out_dir}/maps/Extra/GM_CSI_map_tmp.raw"
 
-rawtominc -like "$csilate" -float -clobber -input "${out_dir}/maps/Extra/WM_CSI_map_tmp.raw" "${out_dir}/maps/Extra/WM_CSI_map.mnc"
-rawtominc -like "$csilate" -float -clobber -input "${out_dir}/maps/Extra/GM_CSI_map_tmp.raw" "${out_dir}/maps/Extra/GM_CSI_map.mnc"
+$rawtomincp -like "$csilate" -float -clobber -input "${out_dir}/maps/Extra/WM_CSI_map_tmp.raw" "${out_dir}/maps/Extra/WM_CSI_map.mnc"
+$rawtomincp -like "$csilate" -float -clobber -input "${out_dir}/maps/Extra/GM_CSI_map_tmp.raw" "${out_dir}/maps/Extra/GM_CSI_map.mnc"
 
-minctoraw -nonormalize -float -range 0 1 "${out_dir}/maps/Extra/WM_CSI_map.mnc" >"${out_dir}/maps/Extra/WM_CSI_map.raw"
-minctoraw -nonormalize -float -range 0 1 "${out_dir}/maps/Extra/GM_CSI_map.mnc" >"${out_dir}/maps/Extra/GM_CSI_map.raw"
+$minctorawp -nonormalize -float -range 0 1 "${out_dir}/maps/Extra/WM_CSI_map.mnc" >"${out_dir}/maps/Extra/WM_CSI_map.raw"
+$minctorawp -nonormalize -float -range 0 1 "${out_dir}/maps/Extra/GM_CSI_map.mnc" >"${out_dir}/maps/Extra/GM_CSI_map.raw"
 
 # Resample to get single segmented slice with the same thickness as MRSI slice
 # TODO - Right now, we use mincresample, which is interpolating all slices in segmentation to create thick SI-like slice

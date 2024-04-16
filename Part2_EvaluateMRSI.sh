@@ -390,11 +390,12 @@ fi
 # read -rp "Stop before extract_met_maps"
 
 #4.
-############ READ LCMODEL RESULTS AND STORE THEM INTO *.raw FILES ############
+############ READ LCMODEL RESULTS AND STORE THEM INTO *.raw FILES; CALCULATE B1/T1 CORRECTION ############
 if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # Run only if the whole script is run
 	echo -e "\n\n4. READ LCMODEL RESULTS AND STORE THEM INTO *.raw!\n\n"
 	if [ -d "${out_dir}/water_spectra" ]; then
 		echo -e "\n\n Read LCModel water results and store them into RAW\n\n"
+		echo -e "\n\n Calculate B1/T1 correction \n\n"
 		${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); extract_met_maps('${abs_tmp_dir}')"
 	fi
 	${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); extract_met_maps('${abs_tmp_dir}')"
@@ -425,12 +426,11 @@ if [[ $non_lin_reg_flag -eq 1 ]]; then
 	./Bash_Functions/Coreg/coregistration.sh
 fi
 
-# read -rp "Stop before CRLB masking"
 #8.
-############ PERFORM SEGMENTATION AND MASKING with CRLBs ############
+############ PERFORM ADDITIONAL MASKING OF METABOLIC MAPS BASED ON SNR/FWHM AND (FROM NAA/CR) CRLBs ############ (FROM METABOLITES)
 if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
 	echo -e "\n\n8. Generate masked mnc files.\n\n"
-	./Bash_Functions/Masking/GH_MRSI_automatic_map_masking_with_CRLBS_v10.sh
+	./Bash_Functions/Masking/Met_Map_Masking.sh -o "$out_dir" # defaults to "-s 2.5 -f 0.15 -c 40"
 fi
 
 #9.
@@ -540,7 +540,8 @@ if [[ $SpectralMap_flag -eq 1 ]]; then
 	${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); CreateSpectralNiftiMap('${abs_tmp_dir}')"
 fi
 
-#11. Compress the SNR_Computations/failed and /succeeded folders
+#11.
+############ Compress the SNR_Computations/failed and /succeeded folders ############
 if [[ $compute_SNR_flag -eq 1 ]]; then
 	echo -e "\n\n11. COMPRESS THE SNR COMPUTATION OUTPUT.\n\n"
 	# jump to the folder
@@ -573,7 +574,8 @@ else
 	echo -e "\n\n12. COMPRESS the CoordFiles: SKIPPED.\n\n"
 fi
 
-#13. Remove Seg_temp
+#13.
+############ Remove Seg_temp ############
 echo -e "\n\n13. REMOVE Seg_temp FOLDER.\n\n"
 rm -R -f "${out_dir}/maps/Seg_temp"
 
