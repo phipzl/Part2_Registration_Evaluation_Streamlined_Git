@@ -39,7 +39,6 @@ zstep_T1=$(echo "scale=5; ${step_magnitude[2]}" | bc -l | xargs printf "%1.3f")
 ## mincresample csilate to T1 resolution
 mincresample -clobber -nelements ${dimlength_magnitude[*]} -xstep "$xstep_csiToT1" -ystep "$ystep_csiToT1" -zstep "$zstep_T1" "$csilate" "${out_dir}/maps/Seg_temp/Csi_resamToT1.mnc"
 
-#CHECK uses different resampling strategy (why with the temporary file?)
 # Apply direction cosines of MRSI on T1 dataset
 echo "mincresample -clobber -xdircos ${dircos_csi[0]} -ydircos ${dircos_csi[1]} -zdircos ${dircos_csi[2]} ${out_dir}/maps/magnitude.mnc ${out_dir}/maps/Seg_temp/magnitude_resamToCsi.mnc" >"${out_dir}/maps/Seg_temp/resampleT1toCSI.txt"
 bash "${out_dir}/maps/Seg_temp/resampleT1toCSI.txt"

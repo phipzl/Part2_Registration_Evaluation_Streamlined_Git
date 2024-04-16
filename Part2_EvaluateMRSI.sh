@@ -117,7 +117,6 @@ export export_flag=0
 export B1_correction_flag=0
 
 # INITIALIZING
-#CHECK The flags now don't take an unused argument anymore (no : after the letter). Only the options with an argument use the : after the letter.
 while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:t:CqRSTuwx?' OPTION; do # These letters must stay in sync with the options
 	case $OPTION in
 
@@ -328,7 +327,6 @@ echo "local_folder: ${local_folder}"
 echo "out_dir: ${out_dir}"
 echo "abs_tmp_dir: ${abs_tmp_dir}"
 
-#CHECK these rm -f statements
 rm -f "${out_dir}/maps/magnitude"*.nii
 rm -f "${out_dir}/maps/csi_template"*.nii
 rm -f "${out_dir}/maps/mask"*.nii
@@ -370,7 +368,6 @@ echo -e "\n\n2. READ CSI PARAMETERS AND I/O FOLDERS\n\n"
 ############ CREATE TISSUE CONTRIBUTION IMAGES OUT OF T1 IMAGE ############
 if [[ $segmentation_flag -eq 1 ]]; then
 	echo -e "\n\n3. CREATE TISSUE CONTRIBUTION IMAGES OUT OF T1 IMAGE \n\n"
-	#CHECK silently deleting Seg_temp folder and Segmentation .mnc files here
 	rm -rf "${out_dir}/maps/Seg_temp" 2>/dev/null
 	rm -r "${out_dir}/maps/Segmentation/"*.mnc 2>/dev/null
 	mkdir -p "${out_dir}/maps/Segmentation" "${out_dir}/maps/Seg_temp" "${out_dir}/maps/Seg_temp/Nifti"
