@@ -50,7 +50,7 @@ for ii = 1:numel(WriteMetabos)
    MetaboMaps{ii} = SpectrumMap;
 end
 
-
+patient_name = regexp(CoordFiles{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.coord', 'names').patient_name;
 for xx = 1:size(FitMap,1)
     for yy = 1:size(FitMap,2)
         for zz = 1:size(FitMap,3)
@@ -59,13 +59,17 @@ for xx = 1:size(FitMap,1)
                 yy_Nii = size(FitMap,2) - yy + 1;
                 
                 
-                FileName = sprintf('%s/spectra/CoordFiles/%s_x%02d_y%02d_z%02d.coord',out_dir,Par.CSI.PatName, xx, yy, zz);
+                FileName = sprintf('%s/spectra/CoordFiles/%s_x%02d_y%02d_z%02d.coord',out_dir,patient_name, xx, yy, zz);
                 if(~exist(FileName,'file'))
                     continue
                 end
 
                 % Read Coord File
-                CurCoord = read_coord_file(FileName);
+                try
+                    CurCoord = read_coord_file(FileName);
+                catch
+                    continue
+                end
                 if(numel(CurCoord.ppm_points) == 1 && CurCoord.ppm_points == 0)
                     continue
                 end
