@@ -49,6 +49,7 @@ buildResults = compiler.build.standaloneApplication(file, 'AdditionalFiles', add
 %% Compile CreatespectralNiftiMap.m
 file = "CreateSpectralNiftiMap.m"
 additionalFiles = [
-    "Matlab_Functions/SignalAnalysis/chemshift_vector/compute_chemshift_vector_1_2.m"
+    "Matlab_Functions/Read_Data/ReadLCMFiles/read_coord_file/read_coord_file.m"
+    "Matlab_Functions/SignalAnalysis/chemshift_vector/compute_chemshift_vector.m"
 ];
 buildResults = compiler.build.standaloneApplication(file, 'AdditionalFiles', additionalFiles, 'OutputDir', 'Matlab_Compiled')

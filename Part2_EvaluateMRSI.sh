@@ -128,7 +128,7 @@ export B1_correction_flag=0
 export compiled_matlab_flag=0
 
 # INITIALIZING
-while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:t:cCqRSTuwx?' OPTION; do # These letters must stay in sync with the options
+while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:S:t:cCqRTuwx?' OPTION; do # These letters must stay in sync with the options
 	case $OPTION in
 
 	#mandatory
@@ -186,6 +186,10 @@ while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:t:cCqRSTuwx?' OPTION; do # These letter
 		export CRLB_treshold_flag=1
 		export CRLB_treshold_value="$OPTARG"
 		;;
+	S)
+		export SpectralMap_flag=1
+		export SpectralMap_options="$OPTARG"
+		;;
 	t)
 		export T1w_flag=1
 		export T1w_path="$OPTARG"
@@ -202,9 +206,6 @@ while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:t:cCqRSTuwx?' OPTION; do # These letter
 		;;
 	R)
 		export RatioMaps_flag=1
-		;;
-	S)
-		export SpectralMap_flag=1
 		;;
 	T)
 		export T1_and_water_correction_flag=1
@@ -270,6 +271,16 @@ optional:
 		Options: -r \"MNI305\", \"MNI152\"
 -s	[CRLB_treshold_value]
 		User can set the treshold value for CRLB in the metabolic maps
+-S  [\"Metabo1,Metabo2,Metabo3,...\"]
+		Create a nifti-file with a map of the LCModel-spectra and -fits to view with freeview as timeseries.
+		Needs freesurfer-linux-centos7_x86_64-dev-20181113-8abd50c, and MATLAB version > R2017b.
+		Can only be used with -N option.
+		You can pass over a list of metabolites that should be written as spectral maps in addition to the Baseline, Fit and input Spectrum.
+		The name of those metabolites has to be exactly as LCModel outputs it, and cannot be a sum like Glu+Gln (LCModel doesnt fit Glx, it just writes out the SD for that).
+		Example: -S \"Glu,Gln\".
+		Can also output raw-data.
+		Example: \"Glu,Gln,Raw-real-csi,Raw-abs-csi_FIDESI\" will output Glu and Gln from LCModel output, 
+		and raw-data it will load from CombinedCSI.mat the variable csi and output the real-part of it, and it will load variable csi_FIDESI and output the abs of it.
 -t	[T1 images]
 		Format: DICOM. Folder of 3d T1-weighted acquisition containing DICOM files. needed for DICOM conversion here
 
@@ -277,10 +288,6 @@ Flags:
 -C	Mask using CRLBs.
 -q	Compute Segmentation only.
 -R	Create Ratio Maps.
--S	Spectral Map.
-		Create a nifti-file with a map of the LCModel-spectra and -fits to view with freeview as timeseries.
-		Can only be used with -N option.
-		Needs freesurfer-linux-centos7_x86_64-dev-20181113-8abd50c, and MATLAB version > R2017b.
 -T	T1 and Water Correction.
 		For T1 correction based on presets and WREF correction based on WREF scan in Part 1
 		Also estimates metabolite concentrations!

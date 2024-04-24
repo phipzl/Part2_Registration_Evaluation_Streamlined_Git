@@ -48,10 +48,12 @@ if [[ ${nifti_flag} -eq 1 ]]; then
 fi
 
 if [[ ${spectra_stack_flag} -eq 1 ]]; then
-echo "spectra_stack_range = ${spectra_stack_range};" >> "$Par2"
-
+	echo "spectra_stack_range = ${spectra_stack_range};" >> "$Par2"
 fi
 
+if [[ ${SpectralMap_flag} -eq 1 ]]; then
+	echo "SpectralMap_options = '${SpectralMap_options}';" >> "$Par2"
+fi
 
 ## Mandatory Input files, Output directory
 echo "out_dir = '${out_dir}';" >> "$Par2"

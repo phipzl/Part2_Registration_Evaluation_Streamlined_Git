@@ -23,21 +23,26 @@ nii_2 = load_untouch_nii(path);
 path = sprintf('%s/maps/Segmentation/magnitude_resamToCsi_bet_mask.nii',out_dir);
 mask_bet = load_untouch_nii(path);
 % Resizing mask to CSI resolution
-resized_mask = resize(mask_bet.img, [Par.CSI.nFreqEnc Par.CSI.nPhasEnc size(nii_1.img, 3)]);
+resized_mask = resize(mask_bet.img, [Par.CSI.nFreqEnc Par.CSI.nPhasEnc Par.CSI.nPartEnc]);
 resized_mask = double(resized_mask);
 
 
 %% mask TODO - hardcoded weighted acquisition for 16 values in z direction
 % Weights.txt is a file located in working directory with weights (surprisingly)
-image_nii = ones(size(nii_1.img));
-image_nii = Zerofilling(image_nii,[Par.CSI.nFreqEnc Par.CSI.nPhasEnc 1],1);
+image_nii = ones([Par.CSI.nFreqEnc Par.CSI.nPhasEnc Par.CSI.nPartEnc]);
+% image_nii = ZerofillOrCutkSpace(image_nii,[Par.CSI.nFreqEnc Par.CSI.nPhasEnc Par.CSI.nPartEnc],1);                     % This line makes no sense.
 % pathToWeights = sprintf('%s/weights.txt',pwd);
 % fid = textread(pathToWeights, '%s');
 % S = sprintf('%s*', fid{:});
 % weights = sscanf(S, '%f*');
 % Apply elliptical filter
-mask_weight_ellip = EllipticalFilter(image_nii, [1 2], [1 1 1 Par.CSI.nFreqEnc/2], 1);
-mask_weight_ellip = repmat(mask_weight_ellip, [1 1 size(nii_1.img, 3)]);
+if(~isfield(Par.CSI,'AssumedSequence') || strcmpi(Par.CSI.AssumedSequence,'ViennaCRT') || strcmpi(Par.CSI.AssumedSequence,'AntoinesEccentricOrRosette') ) % Approximation of spherical sampling with circles
+    mask_weight_ellip = EllipticalFilter(image_nii, [1 2 3], [Par.CSI.nFreqEnc/2 Par.CSI.nPhasEnc/2 Par.CSI.nPartEnc/2 1], 1); 
+else
+    mask_weight_ellip = EllipticalFilter(image_nii, [1 2], [1 1 1 Par.CSI.nFreqEnc/2], 1);
+    mask_weight_ellip = repmat(mask_weight_ellip, [1 1 size(nii_1.img, 3)]);
+    
+end
 % % Apply weights
 % if Par.CSI.nPartEnc == length(weights)
 %     for z_dim = 1:Par.CSI.nPartEnc
@@ -65,11 +70,11 @@ end
 % if Par.Flags.hamming_flag == 1
 %     image_nii = HammingFilter(image_nii, [1 2 3], Par.Settings.hamming_factor, 1);
 % end
-image_nii = Zerofilling(image_nii,[Par.CSI.nFreqEnc Par.CSI.nPhasEnc size(nii_1.img, 3)],0);
+image_nii = ZerofillOrCutkSpace(image_nii,[Par.CSI.nFreqEnc Par.CSI.nPhasEnc Par.CSI.nPartEnc],0);
 image_nii = image_nii.*mask_weight_ellip;
 
 if Par.Flags.hamming_flag == 1
-    image_nii = HammingFilter(image_nii, [1 2], Par.Settings.hamming_factor, 1);
+    image_nii = HammingFilter(image_nii, [1 2 3], Par.Settings.hamming_factor, 1);
 end
 
 
@@ -100,11 +105,11 @@ end
 % if Par.Flags.hamming_flag == 1
 %     image_nii = HammingFilter(image_nii, [1 2 3], Par.Settings.hamming_factor, 1);
 % end
-image_nii = Zerofilling(image_nii,[Par.CSI.nFreqEnc Par.CSI.nPhasEnc size(nii_1.img, 3)],0);
+image_nii = ZerofillOrCutkSpace(image_nii,[Par.CSI.nFreqEnc Par.CSI.nPhasEnc Par.CSI.nPartEnc],0);
 image_nii = image_nii.*mask_weight_ellip;
 
 if Par.Flags.hamming_flag == 1
-    image_nii = HammingFilter(image_nii, [1 2], Par.Settings.hamming_factor, 1);
+    image_nii = HammingFilter(image_nii, [1 2 3], Par.Settings.hamming_factor, 1);
 end
 
 
@@ -132,11 +137,11 @@ for filter_dim = [1 2 3]
     image_nii = fftshift(image_nii,filter_dim);
 end
 
-image_nii = Zerofilling(image_nii,[Par.CSI.nFreqEnc Par.CSI.nPhasEnc size(nii_1.img, 3)],0);
+image_nii = ZerofillOrCutkSpace(image_nii,[Par.CSI.nFreqEnc Par.CSI.nPhasEnc Par.CSI.nPartEnc],0);
 image_nii = image_nii.*mask_weight_ellip;
 
 if Par.Flags.hamming_flag == 1
-    image_nii = HammingFilter(image_nii, [1 2], Par.Settings.hamming_factor, 1);
+    image_nii = HammingFilter(image_nii, [1 2 3], Par.Settings.hamming_factor, 1);
 end
 
 % %FFT to image space
@@ -190,18 +195,18 @@ image_nii_2norm = image_nii_2norm.*resized_mask;
 
 %% DEBUG - Flip data
 %Flip in ZY plane
-for Slice_no = 1:size(image_nii_1, 2)
-    image_nii_0norm(Slice_no,:,:) = rot90(squeeze(image_nii_0norm(Slice_no,:,:)),-2);
-    image_nii_1norm(Slice_no,:,:) = rot90(squeeze(image_nii_1norm(Slice_no,:,:)),-2);
-    image_nii_2norm(Slice_no,:,:) = rot90(squeeze(image_nii_2norm(Slice_no,:,:)),-2);
-
-end
-%Flip in ZX plane
-for Slice_no = 1:size(image_nii_1, 2)
-    image_nii_0norm(:,Slice_no,:) = flipud(squeeze(image_nii_0norm(:,Slice_no,:)));
-    image_nii_1norm(:,Slice_no,:) = flipud(squeeze(image_nii_1norm(:,Slice_no,:)));
-    image_nii_2norm(:,Slice_no,:) = flipud(squeeze(image_nii_2norm(:,Slice_no,:)));
-end
+% for Slice_no = 1:size(image_nii_1, 2)
+%     image_nii_0norm(Slice_no,:,:) = rot90(squeeze(image_nii_0norm(Slice_no,:,:)),-2);
+%     image_nii_1norm(Slice_no,:,:) = rot90(squeeze(image_nii_1norm(Slice_no,:,:)),-2);
+%     image_nii_2norm(Slice_no,:,:) = rot90(squeeze(image_nii_2norm(Slice_no,:,:)),-2);
+% 
+% end
+% %Flip in ZX plane
+% for Slice_no = 1:size(image_nii_1, 2)
+%     image_nii_0norm(:,Slice_no,:) = flipud(squeeze(image_nii_0norm(:,Slice_no,:)));
+%     image_nii_1norm(:,Slice_no,:) = flipud(squeeze(image_nii_1norm(:,Slice_no,:)));
+%     image_nii_2norm(:,Slice_no,:) = flipud(squeeze(image_nii_2norm(:,Slice_no,:)));
+% end
     % 
 % image_nii_0norm = flip(image_nii_0norm,3);
 % image_nii_1norm = flipud(image_nii_1norm,3);
