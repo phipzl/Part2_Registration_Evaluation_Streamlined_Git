@@ -60,7 +60,6 @@ if [ "$debug" == 1 ]; then
     echo "CRLB_limit: $CRLB_limit"
     echo "Resampling: $resample"
     echo "Outlier clip multiplier: ${stddev_multiplier}x standard deviation"
-    echo "out_dir: $out_dir"
 fi
 
 # Shift the positional parameters to ignore parsed options & check if there are any additional arguments
@@ -76,12 +75,12 @@ fi
 ##### Begin script! #####
 
 cd ${out_dir}/maps/	
-rm -rf CRLB_Masked Cr_Masked Met_Maps_Cr_O_masked Ratio_Maps_Cr_O_masked Met_Maps_masked Ratio_Maps_masked Extra_Maps_masked Met_Maps_Outlier_masked Met_Maps_Q_O_masked NAA_based_mask Met_Maps_NAA_masked Met_Maps_Outlier_NAA_masked Met_Maps_Q_O_NAA_masked Met_Maps_double_masked Masks Met_Maps_SNR_FWHM_CRLB_OC Ratio_Maps_SNR_FWHM_CRLB_OC Ratio_New
+# rm -rf CRLB_Masked Cr_Masked Met_Maps_Cr_O_masked Ratio_Maps_Cr_O_masked Met_Maps_masked Ratio_Maps_masked Extra_Maps_masked Met_Maps_Outlier_masked Met_Maps_Q_O_masked NAA_based_mask Met_Maps_NAA_masked Met_Maps_Outlier_NAA_masked Met_Maps_Q_O_NAA_masked Met_Maps_double_masked Masks Met_Maps_SNR_FWHM_CRLB_OC Ratio_Maps_SNR_FWHM_CRLB_OC Ratio_New
 mkdir -p Masks Met_Maps_SNR_FWHM_CRLB_OC Ratio_Maps_SNR_FWHM_CRLB_OC Ratio_New
 
+echo -e "\n$(basename $out_dir)"
 
-
-echo -e "\nCreating mask_CRLBsum_FWHM, which demands a FWHM < ${FWHM_limit} and CRLB(tCho) + CRLB(tCr) < 300." 					# This takes CRLB values from tCho and tCr and calculates a joint CRLB mask
+echo -e "Creating mask_CRLBsum_FWHM, which demands a FWHM < ${FWHM_limit} and CRLB(tCho) + CRLB(tCr) < 300." 					# This takes CRLB values from tCho and tCr and calculates a joint CRLB mask
 [ $debug == 1 ] && read -p "Proceed?"
 mincmath -clobber -quiet -add Orig/Cr+PCr_sd_map.mnc    		Orig/GPC+PCh_sd_map.mnc  	Masks/map_CRLBsum_tCho_tCr.mnc 			# map_CRLBsum_tCho+tCr: sum of CRLBs of tCho and tCr
 mincmath -clobber -quiet -nsegment -const2  300 9999     		Masks/map_CRLBsum_tCho_tCr.mnc  Masks/mask_CRLBsum_tCho_tCr-lt-300.mnc		# mask_CRLBsum-lt-300.mnc: 	sum(CRLB) < 300 --> 1
@@ -90,10 +89,10 @@ mincmath -clobber -quiet -mult	Masks/mask_CRLBsum_tCho_tCr-lt-300.mnc	Masks/mask
 																		# (a) FWHM < 0.15 
 																		# (b) CRLB(tCho) + CRLB(tCr) < 300
 
-[ $resample == 1 ] && mincresample Masks/mask_CRLBsum_FWHM.mnc -like csi_template_zf.mnc Masks/mask_CRLBsum_FWHM.mncc -tricubic -clobber		
+[ $resample == 1 ] && mincresample Masks/mask_CRLBsum_FWHM.mnc -like csi_template_zf.mnc Masks/mask_CRLBsum_FWHM.mncc -tricubic -clobber &		
 
 
-echo -e "\nCreating mask for Cr SNR >${SNR_limit} and FWHM <${FWHM_limit}."
+echo -e "Creating mask for Cr SNR >${SNR_limit} and FWHM <${FWHM_limit}."
 [ $debug == 1 ] && read -p "Proceed?"
 mincmath -clobber -quiet -nsegment -const2 0.00  ${SNR_limit}	Extra/SNR_Cr_PseudoReplica_spectral_map.mnc 	Masks/mask_SNR-gt-${SNR_limit}.mnc  	 	# mask_SNR.mnc:		Cr SNR  < ${SNR_limit} --> 1
 mincmath -clobber -quiet -nsegment -const2 ${FWHM_limit} 9999	Extra/FWHM_map.mnc     				Masks/mask_FWHM-lt-${FWHM_limit}.mnc 		# mask_FWHM.mnc: 	FWHM > 0.15 --> 1
@@ -102,19 +101,19 @@ mincmath -clobber -quiet -mult 					Masks/mask_SNR-gt-${SNR_limit}.mnc		Masks/ma
 																				# (a) Cr SNR  > 2.5
 																				# (b) Cr FWHM < 0.15
 																		
-[ $resample == 1 ] && mincresample Masks/mask_Cr_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_Cr_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber
+[ $resample == 1 ] && mincresample Masks/mask_Cr_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_Cr_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
  
 
-echo -e "\nCreate mask for NAA SNR >${SNR_limit} and FWHM <${FWHM_limit}."
+echo -e "Create mask for NAA SNR >${SNR_limit} and FWHM <${FWHM_limit}."
 [ $debug == 1 ] && read -p "Proceed?"
 mincmath -clobber -quiet -nsegment -const2 0 ${SNR_limit}	Extra/SNR_NAA_PseudoReplica_spectral_map.mnc 	Masks/mask_NAA_SNR-gt-${SNR_limit}.mnc											
 mincmath -clobber -quiet -mult 					Masks/mask_NAA_SNR-gt-${SNR_limit}.mnc 		Masks/mask_FWHM-lt-${FWHM_limit}.mnc \
 								Masks/mask_NAA_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc	
 
-[ $resample == 1 ] && mincresample Masks/mask_NAA_SNR_gt${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_NAA_SNR_gt${SNR_limit}_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber
+[ $resample == 1 ] && mincresample Masks/mask_NAA_SNR_gt${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_NAA_SNR_gt${SNR_limit}_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
 
 
-echo -e "\nCreate CRLB masks (CRLB <${CRLB_limit}%)."
+echo -e "Create CRLB masks (CRLB <${CRLB_limit}%)."
 [ $debug == 1 ] && read -p "Proceed?"
 for f in Orig/*.mnc; do
 		file_name=$(basename "$f")
@@ -124,21 +123,22 @@ for f in Orig/*.mnc; do
 
 		if [[ "$f" =~ "_sd_" ]]; then
 			mincmath -clobber -quiet -segment -const2 0 ${CRLB_limit} Orig/${met}_sd_map.mnc Masks/mask_CRLB-lt-${CRLB_limit}_${met}_tmp.mnc 	
-			mincmath -clobber -quiet -mult Masks/mask_CRLB-lt-${CRLB_limit}_${met}_tmp.mnc  mask.mnc Masks/mask_CRLB-lt-${CRLB_limit}_${met}.mnc 
-			rm Masks/mask_CRLB-lt-${CRLB_limit}_${met}_tmp.mnc
+			mincmath -clobber -quiet -mult Masks/mask_CRLB-lt-${CRLB_limit}_${met}_tmp.mnc  mask.mnc Masks/mask_CRLB-lt-${CRLB_limit}_${met}.mnc &
 	        fi
 done
+wait
 
-echo -e "\nCombine Cr SNR mask, FWHM mask and metabolite-specific CRLB mask."
+echo -e "Combine Cr SNR mask, FWHM mask and metabolite-specific CRLB mask."
 [ $debug == 1 ] && read -p "Proceed?"
 for f in Orig/*_amp_map.mnc; do
 		met=$(basename "$f" | cut -d '_' -f 1)
 		[ ${met} == "MM" ] && met="MM_mea" # Exception for MM_mea
-		mincmath -clobber -quiet -mult Masks/mask_CRLB-lt-${CRLB_limit}_${met}.mnc Masks/mask_Cr_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc Masks/mask_CRLB_FWHM_SNR_${met}.mnc	
+		mincmath -clobber -quiet -mult Masks/mask_CRLB-lt-${CRLB_limit}_${met}.mnc Masks/mask_Cr_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc Masks/mask_CRLB_FWHM_SNR_${met}.mnc &
 				
 done
+wait
 
-echo -e "\nApply combined Cr SNR mask, FWHM mask, met-CRLB masks, a brain mask and an outlier filter to Origs."
+echo -e "Apply combined Cr SNR mask, FWHM mask, met-CRLB masks, a brain mask and an outlier filter to Origs."
 [ $debug == 1 ] && read -p "Proceed?"
 for f in Orig/*_amp_map.mnc; do
 		met=$(basename "$f" | cut -d '_' -f 1)
@@ -150,11 +150,11 @@ for f in Orig/*_amp_map.mnc; do
 		output=$(mincstats Orig/${met}_amp_map.mnc -stddev)
 		oc=$(echo "$output" | grep -oP 'Stddev:\s+\K\d+(\.\d+)?' | awk "{printf \"%.0f\", (\$1 * ${stddev_multiplier}) + 0.5}")
 		mincmath -clobber -quiet -clamp -const2 0 $oc Met_Maps_SNR_FWHM_CRLB_OC/${met}_amp_map.mnc Met_Maps_SNR_FWHM_CRLB_OC/${met}_amp_map_tmp.mnc 
-		mincmath -clobber -quiet -mult Met_Maps_SNR_FWHM_CRLB_OC/${met}_amp_map_tmp.mnc mask.mnc Met_Maps_SNR_FWHM_CRLB_OC/${met}_amp_map.mnc 
-		rm Met_Maps_SNR_FWHM_CRLB_OC/${met}_amp_map_tmp.mnc
+		mincmath -clobber -quiet -mult Met_Maps_SNR_FWHM_CRLB_OC/${met}_amp_map_tmp.mnc mask.mnc Met_Maps_SNR_FWHM_CRLB_OC/${met}_amp_map.mnc &
 done
+wait
 
-echo -e "\nCreating new Ratios."
+echo -e "Creating Ratio_New."
 [ $debug == 1 ] && read -p "Proceed?"
 for denom in NAA+NAAG Cr+PCr; do
 	echo -e "Ratios to ${denom}"
@@ -163,36 +163,34 @@ for denom in NAA+NAAG Cr+PCr; do
 		[ ${met} == "MM" ] && met="MM_mea" # Exception for MM_mea
 		[ ${met} == ${denom} ] && continue  	 	
 		
-		mincmath -clobber -quiet -div Met_Maps_SNR_FWHM_CRLB_OC/${met}_amp_map.mnc Met_Maps_SNR_FWHM_CRLB_OC/${denom}_amp_map.mnc Ratio/${met}_RatTo${denom}_map.mnc
+		mincmath -clobber -quiet -div Met_Maps_SNR_FWHM_CRLB_OC/${met}_amp_map.mnc Met_Maps_SNR_FWHM_CRLB_OC/${denom}_amp_map.mnc Ratio_New/${met}_RatTo${denom}_map.mnc &
 	done
 done
+wait
 
-
-
-echo -e "\nApply combined Cr SNR mask, FWHM mask, met-CRLB masks, a brain mask and an outlier filter to Ratios."
+echo -e "Apply combined Cr SNR mask, FWHM mask, met-CRLB masks, a brain mask and an outlier filter to Ratios."
 [ $debug == 1 ] && read -p "Proceed?"
 for denom in NAA+NAAG Cr+PCr; do
 	echo -e "Ratios to ${denom}"	
-	for f in Ratio/*_RatToCr+PCr_map.mnc; do
+	for f in Ratio_New/*_RatToCr+PCr_map.mnc; do
 		met=$(basename "$f" | cut -d '_' -f 1)
 		[ ${met} == "MM" ] && met="MM_mea"	# Exception for MM_mea
 		[ ${met} == ${denom} ] && continue  	 	
 		
-		mincmath -clobber -quiet -mult Ratio/${met}_RatTo${denom}_map.mnc 				Masks/mask_CRLB_FWHM_SNR_${met}.mnc  	Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc		# Enumerator CRLB mask
-		mincmath -clobber -quiet -mult Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc 	Masks/mask_CRLB_FWHM_SNR_${denom}.mnc  	Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map.mnc			# Denominator CRLB mask
-		rm Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc
+		mincmath -clobber -quiet -mult Ratio_New/${met}_RatTo${denom}_map.mnc 				Masks/mask_CRLB_FWHM_SNR_${met}.mnc  	Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc	# Enumerator CRLB mask
+		mincmath -clobber -quiet -mult Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc 	Masks/mask_CRLB_FWHM_SNR_${denom}.mnc  	Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map.mnc 	# Denominator CRLB mask 
 		
 		# For each ratio map: Get stddev, multiply it by 3, round up, and then clamp to [0, stddev]
-		output=$(mincstats Ratio/${met}_RatTo${denom}_map.mnc -stddev)
+		output=$(mincstats Ratio_New/${met}_RatTo${denom}_map.mnc -stddev)
 		oc=$(echo "$output" | grep -oP 'Stddev:\s+\K\d+(\.\d+)?' | awk "{printf \"%.0f\", (\$1 * ${stddev_multiplier}) + 0.5}")
-		mincmath -clobber -quiet -clamp -const2 0 $oc Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map.mnc Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc 
-		mincmath -clobber -quiet -mult Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc mask.mnc Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map.mnc
-		rm Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc
+		mincmath -clobber -quiet -clamp -const2 0 $oc 	Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map.mnc 		Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc 
+		mincmath -clobber -quiet -mult 			Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map_tmp.mnc mask.mnc 	Ratio_Maps_SNR_FWHM_CRLB_OC/${met}_RatTo${denom}_map.mnc &
 	done
 done
 
-
-
+wait
+echo -e "Remove tmp files.\n"
+rm Masks/*_tmp.mnc Ratio_Maps_SNR_FWHM_CRLB_OC/*_tmp.mnc Met_Maps_SNR_FWHM_CRLB_OC/*_tmp.mnc
 
 
 
