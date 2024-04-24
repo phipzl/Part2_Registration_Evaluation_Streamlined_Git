@@ -368,7 +368,6 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # 
 			printf "\nUncompress Coordfiles ... "
 			mkdir "${local_folder}/spectra"
 			tar xfz "${out_dir}/CoordFiles.tar.gz" -C "${local_folder}/spectra"
-			wait
 			printf "finished."
 		fi
 	fi
@@ -400,7 +399,7 @@ if [[ $segmentation_flag -eq 1 ]]; then
 	fi
 
 	run_matlab segmentation_simple
-	
+
 	echo -e "\n\n3. DEBUG -convert templates \n\n"
 	bash raw2mnc_seg.sh
 	echo -e "\n\n3. DEBUG -end of convert templates \n\n"
