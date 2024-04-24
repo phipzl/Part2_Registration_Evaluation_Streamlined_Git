@@ -128,7 +128,8 @@ export B1_correction_flag=0
 export compiled_matlab_flag=0
 
 # INITIALIZING
-while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:S:t:cCqRTuwx?' OPTION; do # These letters must stay in sync with the options
+# These letters must stay in sync with the options, ":" only for options that consume an argument
+while getopts 'o:a:B:d:e:f:k:l:n:N:r:s:S:t:bcCqRTuwx?' OPTION; do
 	case $OPTION in
 
 	#mandatory
@@ -141,10 +142,6 @@ while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:S:t:cCqRTuwx?' OPTION; do # These lette
 	a)
 		export compute_SNR_ControlFile_flag=1
 		export compute_SNR_ControlFile="$OPTARG"
-		;;
-	b)
-		export segmentation_flag=1
-		export segmentation_options="$OPTARG"
 		;;
 	B)
 		export B1_correction_flag=1
@@ -195,6 +192,9 @@ while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:S:t:cCqRTuwx?' OPTION; do # These lette
 		export T1w_path="$OPTARG"
 		;;
 
+	b)
+		export segmentation_flag=1
+		;;
 	c)
 		export compiled_matlab_flag=1
 		;;
@@ -213,7 +213,6 @@ while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:S:t:cCqRTuwx?' OPTION; do # These lette
 	u)
 		export UpsampledMaps_flag=1
 		;;
-
 	w)
 		export compute_reg_only_flag=1
 		;;
@@ -231,9 +230,6 @@ mandatory:
 optional:
 -a	[Control file]
 		Compute SNR with home-brewed script.
--b	[segmentation_option]
-		If segmentation to GM, WM and CSF should be performed.
-		Optionally, set segmentation_option to \"synthseg\".
 -B	[B1_path]
 		If this option is set, B1 correction is performed. Must be set in Part1 too.
 -d	[print_indiv..._flag]
@@ -285,6 +281,7 @@ optional:
 		Format: DICOM. Folder of 3d T1-weighted acquisition containing DICOM files. needed for DICOM conversion here
 
 Flags:
+-b	Perform segmentation to GM, WM and CSF using bet. (If synthsegp is set, outputs synthseg as well)
 -C	Mask using CRLBs.
 -q	Compute Segmentation only.
 -R	Create Ratio Maps.
@@ -393,7 +390,7 @@ if [[ $segmentation_flag -eq 1 ]]; then
 	mkdir -p "${out_dir}/maps/Segmentation" "${out_dir}/maps/Seg_temp" "${out_dir}/maps/Seg_temp/Nifti"
 
 	bash Bash_Functions/Segmentation/segmentation.sh
-	if [[ $segmentation_options == *"synth"* ]]; then
+	if [[ $synthsegp != '' ]]; then
 		echo -e "\n\n3.1 RUNNING SYNTHSEG\n\n"
 		bash Bash_Functions/Segmentation/synthseg.sh # Using SynthSeg from FreeSurfer 7.4.1
 	fi

@@ -10,7 +10,8 @@
 
 # Executable Paths
 export matlabp='/bilbo/usr/local/matlab2017b/bin/matlab'
-export synthsegp='/bilbo/usr/local/freesurfer-7.4.1/bin/mri_synthseg'
+# export synthsegp'' # deactivate synthseg
+export synthsegp='/bilbo/usr/local/freesurfer-7.4.1/bin/mri_synthseg' # optional
 
 # Install Minc-Tools or include all the paths so that the script knows rawtominc, mincmath, dcm2mnc etc.
 . /opt/minc/minc-toolkit-config.sh
