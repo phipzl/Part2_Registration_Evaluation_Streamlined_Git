@@ -31,3 +31,7 @@ fi
 tmp_trunk="/ceph/mri.meduniwien.ac.at/scratch/radiology/nobackup/tmp_MRSI_processing/Part2/tmp"
 # tmp_trunk="$(pwd)/tmp"
 export tmp_trunk
+
+# MATLAB Runtime (runs compiled MATLAB code without required license)
+LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/opt/MATLAB_Runtime_R2021b/v911/runtime/glnxa64:/opt/MATLAB_Runtime_R2021b/v911/bin/glnxa64:/opt/MATLAB_Runtime_R2021b/v911/sys/os/glnxa64:/opt/MATLAB_Runtime_R2021b/v911/sys/opengl/lib/glnxa64
+export MatlabCompiledFunctions="Matlab_Compiled"

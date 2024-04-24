@@ -47,6 +47,16 @@ TerminateProgram() {
 	echo -e "\n\n\n\t\tE N D\n\n\n"
 }
 
+run_matlab() {
+	if [[ $compiled_matlab_flag -eq 1 ]]; then
+		# run the compiled matlab function
+		"$MatlabCompiledFunctions/$1" "$abs_tmp_dir"
+	else
+		# run the matlab script ($1)
+		$matlabp -nodisplay -batch "addpath(genpath('$MatlabFunctionsFolder')); $1('$abs_tmp_dir')"
+	fi
+}
+
 # -1.0 Debug flag
 DebugFlag=0
 
@@ -115,9 +125,10 @@ export T1w_flag=0
 export dont_compress_spectra_flag=0
 export export_flag=0
 export B1_correction_flag=0
+export compiled_matlab_flag=0
 
 # INITIALIZING
-while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:t:CqRSTuwx?' OPTION; do # These letters must stay in sync with the options
+while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:t:cCqRSTuwx?' OPTION; do # These letters must stay in sync with the options
 	case $OPTION in
 
 	#mandatory
@@ -180,6 +191,9 @@ while getopts 'o:a:b:B:d:e:f:k:l:n:N:r:s:t:CqRSTuwx?' OPTION; do # These letters
 		export T1w_path="$OPTARG"
 		;;
 
+	c)
+		export compiled_matlab_flag=1
+		;;
 	C)
 		export mask_using_CRLBs_flag=1
 		;;
@@ -378,7 +392,8 @@ if [[ $segmentation_flag -eq 1 ]]; then
 		./Bash_Functions/Segmentation/synthseg.sh # Using SynthSeg from FreeSurfer 7.4.1
 	fi
 
-	${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); segmentation_simple('${abs_tmp_dir}')"
+	run_matlab segmentation_simple
+	
 	echo -e "\n\n3. DEBUG -convert templates \n\n"
 	./raw2mnc_seg.sh
 	echo -e "\n\n3. DEBUG -end of convert templates \n\n"
@@ -393,9 +408,9 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # 
 	if [ -d "${out_dir}/water_spectra" ]; then
 		echo -e "\n\n Read LCModel water results and store them into RAW\n\n"
 		echo -e "\n\n Calculate B1/T1 correction \n\n"
-		${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); extract_met_maps('${abs_tmp_dir}')"
+		run_matlab extract_met_maps
 	fi
-	${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); extract_met_maps('${abs_tmp_dir}')"
+	run_matlab extract_met_maps
 fi
 
 #5.
@@ -404,7 +419,7 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # 
 	if [[ $spectra_stack_flag -eq 1 ]]; then
 		echo -e "\n\n5. READ *.coord FILES AND DISPLAY STACK OF SPECTRA IN *.eps!\n\n"
 		mkdir -p "${out_dir}/figures"
-		${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); extract_spectra('${abs_tmp_dir}')"
+		run_matlab extract_spectra
 	fi
 fi
 
@@ -534,7 +549,7 @@ fi
 # Create Spectrum-Nifti files (Nifti-files with the spectrum and Fit as time-courses)
 echo -e "\n\nCreate Spectral NiftiMap.\n\n"
 if [[ $SpectralMap_flag -eq 1 ]]; then
-	${matlabp} -nodisplay -batch "addpath(genpath('${MatlabFunctionsFolder}')); CreateSpectralNiftiMap('${abs_tmp_dir}')"
+	run_matlab CreateSpectralNiftiMap
 fi
 
 #11.
