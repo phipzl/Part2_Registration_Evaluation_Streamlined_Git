@@ -383,7 +383,7 @@ fi
 #2.
 ############ READ CSI PARAMETERS AND I/O FOLDERS INTO PARAMETER FILE FOR MATLAB ############
 echo -e "\n\n2. READ CSI PARAMETERS AND I/O FOLDERS\n\n"
-./write_parameter2.sh
+bash write_parameter2.sh
 
 #3.
 ############ CREATE TISSUE CONTRIBUTION IMAGES OUT OF T1 IMAGE ############
@@ -393,16 +393,16 @@ if [[ $segmentation_flag -eq 1 ]]; then
 	rm -r "${out_dir}/maps/Segmentation/"*.mnc 2>/dev/null
 	mkdir -p "${out_dir}/maps/Segmentation" "${out_dir}/maps/Seg_temp" "${out_dir}/maps/Seg_temp/Nifti"
 
-	./Bash_Functions/Segmentation/segmentation.sh
+	bash Bash_Functions/Segmentation/segmentation.sh
 	if [[ $segmentation_options == *"synth"* ]]; then
 		echo -e "\n\n3.1 RUNNING SYNTHSEG\n\n"
-		./Bash_Functions/Segmentation/synthseg.sh # Using SynthSeg from FreeSurfer 7.4.1
+		bash Bash_Functions/Segmentation/synthseg.sh # Using SynthSeg from FreeSurfer 7.4.1
 	fi
 
 	run_matlab segmentation_simple
 	
 	echo -e "\n\n3. DEBUG -convert templates \n\n"
-	./raw2mnc_seg.sh
+	bash raw2mnc_seg.sh
 	echo -e "\n\n3. DEBUG -end of convert templates \n\n"
 fi
 
@@ -434,7 +434,7 @@ fi
 ############ CONVERT METABOLIC MAPS FROM *.raw TO *.mnc ############
 if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # Run only if the whole script is run
 	echo -e "\n\n6. CONVERT METABOLIC MAPS TO MINC FILES!\n\n"
-	./raw2mnc.sh
+	bash raw2mnc.sh
 fi
 # read -rp "Stop After raw2mnc.sh"
 
@@ -442,14 +442,14 @@ fi
 ############ PERFORM NON LINEAR REGISTRATION TO 305 MNI BRAIN ############
 if [[ $non_lin_reg_flag -eq 1 ]]; then
 	echo -e "\n\n7. PERFORM NON LINEAR REGISTRATION TO $non_lin_reg_type ATLAS\n\n"
-	./Bash_Functions/Coreg/coregistration.sh
+	bash Bash_Functions/Coreg/coregistration.sh
 fi
 
 #8.
 ############ PERFORM ADDITIONAL MASKING OF METABOLIC MAPS BASED ON SNR/FWHM AND (FROM NAA/CR) CRLBs ############ (FROM METABOLITES)
 if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
 	echo -e "\n\n8. Generate masked mnc files.\n\n"
-	./Bash_Functions/Masking/Met_Map_Masking.sh -o "$out_dir" # defaults to "-s 2.5 -f 0.15 -c 40"
+	bash Bash_Functions/Masking/Met_Map_Masking.sh -o "$out_dir" # defaults to "-s 2.5 -f 0.15 -c 40"
 fi
 
 #9.
@@ -458,7 +458,7 @@ if [[ $T1_and_water_correction_flag -eq 1 ]]; then
 
 	if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
 		echo -e "\n\n9. T1 correction, B1 correction and water referencing. \n\n"
-		./Bash_Functions/WREF/GH_T1_WREF_weighting_v2.sh
+		bash Bash_Functions/WREF/GH_T1_WREF_weighting_v2.sh
 	else
 		echo -e "\n\n9.Please set -C to enable T1/B1 and water reference corrections! Do not forget to enable the segmentation flag too!\n\n"
 	fi
@@ -511,13 +511,13 @@ if [[ $convert_to_neuronav_flag -eq 1 ]]; then
 	echo -e "\n\n10.1 This is a NIFTI Conversion. Have a nice day! \n\n"
 	if [[ $convert_to_neuronav_value -eq 2 ]]; then
 		echo -e "Prepare files for neuronav transfer. 2D MODE! \n\n"
-		./Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v5_2D.sh
+		bash Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v5_2D.sh
 	elif [[ $convert_to_neuronav_value -eq 3 ]]; then
 		echo -e "Prepare files for neuronav transfer. 3D MODE! \n\n"
-		./Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v8_3D.sh
+		bash Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v8_3D.sh
 	elif [[ $convert_to_neuronav_value -eq 4 ]]; then
 		echo -e "Prepare files for neuronav transfer. 3D MODE! \n\n"
-		./Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v10_3D_includingCEs.sh
+		bash Bash_Functions/DataExport/GH_convMRSI_to_MRI_neuronavigation_v10_3D_includingCEs.sh
 	fi
 fi
 
@@ -529,7 +529,7 @@ if [[ $convert_to_brainlab_flag -eq 1 ]]; then
 	echo -e "\n\n10.2 Generate DICOMS for Brainlab from NIFTIs.\n\n"
 	if [[ $T1w_flag -eq 1 ]]; then # Skip this script if the T1w_flag is not set to 1
 		echo "Starting DICOM Brainlab conversion (T1w_flag=$T1w_flag)."
-		./Bash_Functions/DataExport/GH_convert_MRSI_to_Brainlab.sh
+		bash Bash_Functions/DataExport/GH_convert_MRSI_to_Brainlab.sh
 		#read -rp "Brainlab conversion should be done... Please check!"
 	else
 		echo "Skipping Brainlab conversion because T1w_flag=$T1w_flag."
@@ -546,9 +546,9 @@ fi
 if [[ $nifti_flag -eq 1 ]]; then
 	echo -e "\n\n10.3 Convert MNC to NII if demanded.\n\n"
 	if [[ "$nifti_options" == "Nifti" ]]; then # Delete all minc-files
-		./mnc2nii_wholefolder -i "$out_dir" -d "$out_dir/maps $out_dir/AlignFreq"
+		bash mnc2nii_wholefolder -i "$out_dir" -d "$out_dir/maps $out_dir/AlignFreq"
 	else # Do not delete minc-files
-		./mnc2nii_wholefolder -i "$out_dir"
+		bash mnc2nii_wholefolder -i "$out_dir"
 	fi
 fi
 
