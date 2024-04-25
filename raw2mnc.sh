@@ -22,7 +22,7 @@ for maptype in 'Orig/' 'Outlier_Clip/' 'QualityAndOutlier_Clip/' 'Ratio/' 'Extra
 			# mincresample ${file_name}.mnc -like ${tmp_dir}/csi_template_zf.mnc ${file_name}.mncc  -tricubic -clobber			#resample to doubled resolution
 		fi
 
-		if [[ ! ($filename == *0_pha_map.raw || $filename == *mask.raw || $filename == *mask_*.raw || $filename == *FWHM_map.raw || $filename == *B1map.raw) ]]; then
+		if [[ ! ($filename == *0_pha_map.raw || $filename == *mask.raw || $filename == *mask_*.raw || $filename == *FWHM_map.raw || $filename == *B1map.raw || $filename == Water*.raw) ]]; then
 			rm "$file"
 		fi
 
