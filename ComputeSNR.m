@@ -92,7 +92,11 @@ if(exist('NoiseScalingMatrix_spectral','var'))
 
     
     
-    
+    % Fix for unmatching patient name
+    CoordFiles = dir([out_dir '/spectra/CoordFiles']);
+    CoordFiles = {CoordFiles.name};
+    CoordFiles(1:2) = [];
+    Par.CSI.PatName = regexp(CoordFiles{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.coord', 'names').patient_name;
 
     % 3.2 Spectral SNR (NAA)
     Signal_spectral = zeros([size(csi,1) size(csi,2) size(csi,3)]);

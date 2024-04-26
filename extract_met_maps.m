@@ -144,9 +144,9 @@ for iiii=1:spectraloop
     table_list = struct2cell(dir(sprintf('%s/%s/*.table',out_dir,Path_To_Spectra)));           % dir(folder) creates a struct of all matching files; the structure fields are: name, date, bytes, isdir, datenum; create a cell out of struct
     table_list = table_list(1,:);                                                   % only the first entry (the former .name, that is now the first row) is of interest.
     cd(sprintf('%s',cur_dir));                                                      % go back to cur_dir directory
-    patient_name = regexp(table_list{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.table', 'names').patient_name;
 
-
+    % Fix for unmatching patient name
+    Par.CSI.PatName = regexp(table_list{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.table', 'names').patient_name;
 
     %% 4. FIND OUT SUBBAS, NUMBER OF METABOLITES, READ METABOLITE NAMES
 
@@ -246,7 +246,7 @@ for iiii=1:spectraloop
     for z=1:size(mask,3)
         for y=1:size(mask,2)
             for x=1:size(mask,1) 
-                voxel_raw_in = sprintf('%s/%s/%s_x%02d_y%02d_z%02d.table', out_dir, Path_To_Spectra, patient_name, x, y, z);
+                voxel_raw_in = sprintf('%s/%s/%s_x%02d_y%02d_z%02d.table', out_dir, Path_To_Spectra, Par.CSI.PatName, x, y, z);
 
                 voxel_no = voxel_no+1;
 
@@ -348,11 +348,7 @@ for iiii=1:spectraloop
 
     %% 7. Compute SNR
     if (iiii==1)
-        try
-            load([out_dir '/CombinedCSI.mat'], 'InData');        
-            ComputeSNR(out_dir, local_folder, compute_SNR_flag, SubBas_flag, MetData_amp, MetData_amp_title)
-        catch
-        end
+        ComputeSNR(out_dir, local_folder, compute_SNR_flag, SubBas_flag, MetData_amp, MetData_amp_title)
     end
 
 

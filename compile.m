@@ -4,19 +4,20 @@
 %% Compile extract_met_maps.m
 file = "extract_met_maps.m"
 additionalFiles = [
+    "ComputeSNR.m"
     "Matlab_Functions/Read_Data/readRawFile/read_RawFiles.m"
+    "Matlab_Functions/Read_Data/ReadLCMFiles/read_coord_file/read_coord_file_1_1.m"
     "Matlab_Functions/NaNStatisticsToolBoxCopies/nanmedian_own.m"
     "Matlab_Functions/NaNStatisticsToolBoxCopies/prctile_own.m"
-    "Matlab_Functions/AdditionalMatlabFunctions/myrepmat/myrepmat.m"
-    "Matlab_Functions/MatlabSourceCode_3rdParty/Inpaint_nans/Inpaint_nans/inpaint_nans.m"
     "Matlab_Functions/NaNStatisticsToolBoxCopies/mad_own.m"
-    "ComputeSNR.m"
-    "Matlab_Functions/Read_Data/ReadLCMFiles/read_coord_file/read_coord_file_1_1.m"
+    "Matlab_Functions/AdditionalMatlabFunctions/myrepmat/myrepmat.m"
+    "Matlab_Functions/MatlabSourceCode_3rdParty/Inpaint_nans/Inpaint_nans/inpaint_nans.m"    
     "Matlab_Functions/SignalPostProcessing/B1correction/B1_Correction_Script.m"
     "Matlab_Functions/SignalPostProcessing/B1correction/B1correction.m"
     "Matlab_Functions/SignalPostProcessing/B1correction/B1correction_CreateExcitationProfile.m"
     "Matlab_Functions/SignalPostProcessing/B1correction/resampleobject.m"
     "Matlab_Functions/SignalPostProcessing/B1correction/WriteB1CorrectionMaps.m"
+    "Matlab_Functions/SignalAnalysis/FWHM/fwhm_cr.m"
 ];
 buildResults = compiler.build.standaloneApplication(file, 'AdditionalFiles', additionalFiles, 'OutputDir', 'Matlab_Compiled')
 

@@ -54,6 +54,8 @@ coord_list = struct2cell(dir(sprintf('%s/spectra/CoordFiles/*.coord',local_folde
 coord_list = coord_list(1,:);                                                   % only the first entry (the former .name, that is now the first row) is of interest.
 cd(sprintf('%s',cur_dir)); 
    
+% Fix for unmatching patient name
+Par.CSI.PatName = regexp(coord_list{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.coord', 'names').patient_name;
 
 %% 5. READ SPECTRA OF ALL COORD files
 
