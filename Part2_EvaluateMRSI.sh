@@ -77,6 +77,10 @@ while [ -d "$tmp_dir" ]; do
 done
 export tmp_dir
 mkdir "$tmp_dir"
+if [ ! -d "$tmp_dir" ]; then
+	echo "Could not create temporary directory. Exiting."
+	exit 1
+fi
 chmod 775 "$tmp_dir"
 abs_tmp_dir=$(readlink -f "$tmp_dir")
 
@@ -126,6 +130,7 @@ export dont_compress_spectra_flag=0
 export export_flag=0
 export B1_correction_flag=0
 export compiled_matlab_flag=0
+export dataconversion="00"
 
 # INITIALIZING
 # These letters must stay in sync with the options, ":" only for options that consume an argument
@@ -351,10 +356,10 @@ rm -f "${out_dir}/maps/mask"*.nii
 rm -f "${out_dir}/AlignFreq/AlignFreq"*.nii
 rm -f "${out_dir}/maps/BaselineMap.nii.gz" "${out_dir}/maps/FitMap.nii.gz" "${out_dir}/maps/SpectrumMap.nii.gz"
 mkdir -p "${out_dir}/maps/Orig"
-mkdir "${out_dir}/maps/QualityAndOutlier_Clip"
-mkdir "${out_dir}/maps/Outlier_Clip"
-mkdir "${out_dir}/maps/Ratio"
-mkdir "${out_dir}/maps/Extra"
+mkdir -p "${out_dir}/maps/QualityAndOutlier_Clip"
+mkdir -p "${out_dir}/maps/Outlier_Clip"
+mkdir -p "${out_dir}/maps/Ratio"
+mkdir -p "${out_dir}/maps/Extra"
 
 #1.
 ############ Uncompress CoordFiles and Spectral Files ##############
@@ -363,14 +368,14 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # 
 	if [ ! -d "${local_folder}/spectra/CoordFiles" ]; then
 		if [ -e "${out_dir}/CoordFiles.tar.gz" ]; then
 			printf "\nUncompress Coordfiles ... "
-			mkdir "${local_folder}/spectra"
+			mkdir -p "${local_folder}/spectra"
 			tar xfz "${out_dir}/CoordFiles.tar.gz" -C "${local_folder}/spectra"
 			printf "finished."
 		fi
 	fi
 	if [ -d "${out_dir}/spectra/CoordFiles" ]; then
 		if [[ ! "$local_folder" == "$out_dir" ]]; then
-			mkdir "${local_folder}/spectra"
+			mkdir -p "${local_folder}/spectra"
 			cp -R "${out_dir}/spectra/CoordFiles" "${local_folder}/spectra/CoordFiles"
 		fi
 	fi

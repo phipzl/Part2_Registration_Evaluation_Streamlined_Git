@@ -5,7 +5,7 @@ echo -e "\n Masking...  \n"
 cd "${out_dir}/maps/" || exit
 
 rm -R -f /CRLB_Masked
-mkdir CRLB_Masked
+mkdir -p CRLB_Masked
 mincmath -clobber -add Orig/Cr+PCr_sd_map.mnc Orig/GPC+PCh_sd_map.mnc CRLB_Masked/2crlbs.mnc ###for volunteers? could be an issue in tumours
 mincmath -const2 300 9999 -clobber -segment CRLB_Masked/2crlbs.mnc CRLB_Masked/mask_crlb300.mnc
 mincmath -const2 0.12 9999 -clobber -segment Extra/FWHM_map.mnc CRLB_Masked/mask_F12.mnc
@@ -14,7 +14,7 @@ mincmath -const2 0 0.9 -clobber -segment CRLB_Masked/mask_sum.mnc CRLB_Masked/ma
 mincresample CRLB_Masked/mask_new.mnc -like csi_template_zf.mnc CRLB_Masked/mask_new.mncc -tricubic -clobber
 
 rm -R -f /Cr_Masked
-mkdir Cr_Masked
+mkdir -p Cr_Masked
 
 mincmath -const2 0 2.5 -clobber -segment Extra/SNR_Cr_PseudoReplica_spectral_map.mnc Cr_Masked/mask_SNR.mnc ##our snr should be twice as much by new definition
 mincmath -const2 0.15 9999 -clobber -segment Extra/FWHM_Cr_map.mnc Cr_Masked/mask_FWHM.mnc
@@ -23,46 +23,46 @@ mincmath -const2 0 0.9 -clobber -segment Cr_Masked/mask_sum.mnc Cr_Masked/mask_c
 mincresample Cr_Masked/mask_cr.mnc -like csi_template_zf.mnc Cr_Masked/mask_cr.mncc -tricubic -clobber
 
 rm -R -f /Met_Maps_Cr_O_masked
-mkdir Met_Maps_Cr_O_masked
+mkdir -p Met_Maps_Cr_O_masked
 
 rm -R -f /Ratio_Maps_Cr_O_masked
-mkdir Ratio_Maps_Cr_O_masked
+mkdir -p Ratio_Maps_Cr_O_masked
 
 ###new part A: filter all previously done maps using these!
 
 rm -R -f /Met_Maps_masked
-mkdir Met_Maps_masked
+mkdir -p Met_Maps_masked
 
 rm -R -f /Ratio_Maps_masked
-mkdir Ratio_Maps_masked
+mkdir -p Ratio_Maps_masked
 
 rm -R -f /Extra_Maps_masked
-mkdir Extra_Maps_masked
+mkdir -p Extra_Maps_masked
 
 rm -R -f /Met_Maps_Outlier_masked
-mkdir Met_Maps_Outlier_masked
+mkdir -p Met_Maps_Outlier_masked
 
 rm -R -f /Met_Maps_Q_O_masked
-mkdir Met_Maps_Q_O_masked
+mkdir -p Met_Maps_Q_O_masked
 
 ###### #new for vol study: minimal criteria mask
 
 rm -R -f /NAA_based_mask
-mkdir NAA_based_mask
+mkdir -p NAA_based_mask
 
 rm -R -f /Met_Maps_NAA_masked
-mkdir Met_Maps_NAA_masked
+mkdir -p Met_Maps_NAA_masked
 
-mkdir Met_Maps_NAA_masked/CRLB_masks
+mkdir -p Met_Maps_NAA_masked/CRLB_masks
 
 rm -R -f /Met_Maps_Outlier_NAA_masked
-mkdir Met_Maps_Outlier_NAA_masked
+mkdir -p Met_Maps_Outlier_NAA_masked
 
 rm -R -f /Met_Maps_Q_O_NAA_masked
-mkdir Met_Maps_Q_O_NAA_masked
+mkdir -p Met_Maps_Q_O_NAA_masked
 
 rm -R -f /Met_Maps_double_masked
-mkdir Met_Maps_double_masked
+mkdir -p Met_Maps_double_masked
 
 mincmath -const2 0.0001 5 -clobber -nsegment Extra/SNR_NAA_PseudoReplica_spectral_map.mnc NAA_based_mask/mask_snr.mnc
 mincmath -const2 0.15 999 -clobber -nsegment Extra/FWHM_map.mnc NAA_based_mask/mask_fwhm.mnc
