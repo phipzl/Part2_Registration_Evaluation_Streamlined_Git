@@ -287,6 +287,8 @@ optional:
 
 Flags:
 -b	Perform segmentation to GM, WM and CSF using bet. (If synthsegp is set, outputs synthseg as well)
+-c	Use compiled MATLAB functions.
+		No MATLAB license needed, but the functions must be compiled first (See compile.m)
 -C	Mask using CRLBs.
 -q	Compute Segmentation only.
 -R	Create Ratio Maps.
