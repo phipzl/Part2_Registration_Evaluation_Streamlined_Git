@@ -1,5 +1,5 @@
 %% 1. Load Data, Return to Invoking Script if Necessary
-
+function ComputeSNR(out_dir, local_folder, compute_SNR_flag, SubBas_flag, MetData_amp, MetData_amp_title)
 load([out_dir '/CombinedCSI.mat'])
 
 if(~compute_SNR_flag && ~exist('NoiseScalingMatrix_spectral','var'))
@@ -12,8 +12,8 @@ save([out_dir '/SNR_Computations/AllSNRMaps.mat'], 'out_dir');
 
 %% 1D. DEBUG MODE: Create mask
 
-% InData.mask = zeros(size(InData.mask));
-% InData.mask(8,8,5) = 1;
+%InData.mask = zeros(size(InData.mask));
+%InData.mask(8,8,5) = 1;
 
 
 
@@ -45,53 +45,64 @@ if(compute_SNR_flag)
     % imagesc(rad2deg(angle(squeeze(csi(:,:,1,1)))))
     % waitforbuttonpress
     
+    
+    
 
 
-  % 2.3 Compute SNR
+    % 2.3 Compute SNR
     display([ char(10) char(10) 'COMPUTE SNR FOR EACH VOXEL'])
-
+    
     % Create struct for SNR-computation function
     OutInfo.out_dir = sprintf('%s/SNR_Computations',out_dir);
     OutInfo.quiet = 0;
     OutInfo.print_individual_spectra_flag = print_individual_spectra_flag; clear print_individual_spectra_flag
 
-    [SNR_mat,Shift_mat] = compute_SNR_matrix(InData,OutInfo,ReadInInfo.Par.LarmorFreq,ReadInInfo.Par.Dwelltime*2,Par.Flags.use_phantom_flag, compute_SNR_ControlFile);
-
+    [SNR_mat,Shift_mat] = compute_SNR_matrix(InData,OutInfo,Par.CSI.LarmorFreq,Par.CSI.Dwelltimes(1),Par.Flags.use_phantom_flag, compute_SNR_ControlFile);  
+    
     save([out_dir '/SNR_Computations/AllSNRMaps.mat'], 'SNR_mat','Shift_mat','-append');
 
 
-    clear InData OutInfo 
+    clear InData OutInfo
     
 end
 
 
 
-%% 3. Compute Spectral and Time SNR with Adapted Pseudo-Replica Method NAA
+
+
+
+
+%% 3. Compute Spectral and Time SNR with Adapted Pseudo-Replica Method
+
 
 if(exist('NoiseScalingMatrix_spectral','var'))
-	display([ char(10) char(10) 'Compute SNR Using Adapted Pseudo Replica Method: NAA.'])
+	display([ char(10) char(10) 'Compute SNR Using Adapted Pseudo Replica Method.'])
     
+  
     
     % 3.1 Time SNR
-    Signal_name = 'NAA+NAAG';
+    Signal_name = 'NAA\+NAAG';
     Signal_pos = find(logical(cellfun(@numel,regexpi(MetData_amp_title, Signal_name))));
     if(isempty(Signal_pos))
-        fprintf('\n%s not found. Compute SNR for NAA instead. \n',Signal_name)
+        fprintf('\n%s not found. Compute SNR for NAA instead',Signal_name)
         Signal_pos = find(logical(cellfun(@numel,regexpi(MetData_amp_title, 'NAA'))));
     end
     SNR_time_NAA = squeeze(MetData_amp(:,:,:,Signal_pos)) ./ NoiseScalingMatrix_time;
-    SNR_time_NAA(SNR_time_NAA == 0) = NaN;
+
 
     
     
-    
+    % Fix for unmatching patient name
+    CoordFiles = dir([out_dir '/spectra/CoordFiles']);
+    CoordFiles = {CoordFiles.name};
+    CoordFiles(1:2) = [];
+    Par.CSI.PatName = regexp(CoordFiles{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.coord', 'names').patient_name;
 
     % 3.2 Spectral SNR (NAA)
     Signal_spectral = zeros([size(csi,1) size(csi,2) size(csi,3)]);
     NAARegion_SP_done = false;
     FWHM_NAA = zeros([size(csi,1) size(csi,2) size(csi,3)]);
-    for z = 1:size(csi,3)    
-    	fprintf('--- %i ',z);
+    for z = 1:size(csi,3)
         for y = 1:size(csi,2)
             for x = 1:size(csi,1)
 
@@ -114,7 +125,7 @@ if(exist('NoiseScalingMatrix_spectral','var'))
                     end                   
                     if(~SubBas_flag)
                         spec = spec - base;
-			naa = naa - base;
+                        naa = naa - base;
                     end
                     if(~NAARegion_SP_done)
                         NAARegion_SP = find(min(abs(ppm - 1.9)) == abs(ppm - 1.9));
@@ -127,20 +138,14 @@ if(exist('NoiseScalingMatrix_spectral','var'))
 %                     waitforbuttonpress
 %                     close gcf
                     
-   %                 if(size(naa,1)>1 && Par.Flags.FirstOrderPhaseCorr_flag)
-    %                    data = [ppm,naa];
-     %                   FWHM_NAA(x,y,z)=fwhm(data);
-      %              else
-       %                 FWHM_NAA(x,y,z) = NaN;
-                        
-        %            end
- 		 if (size(naa,1)>1)
-                        FWHM_NAA(x,y,z)=fwhm(ppm,naa,size(csi,4));
-                        continue
+                    if(~isempty(naa) && Par.Flags.FirstOrderPhaseCorr_flag)
+                        data = [ppm,naa];
+                        FWHM_NAA(x,y,z)=fwhm(data);
                     else
                         FWHM_NAA(x,y,z) = NaN;
-                        continue
+                        
                     end
+
 
                 end
                 
@@ -148,12 +153,8 @@ if(exist('NoiseScalingMatrix_spectral','var'))
             end
         end
     end
-    fprintf('---\n');
-    
-    
     SNR_spectral_NAA = Signal_spectral ./ NoiseScalingMatrix_spectral;
     
-
     
     % 3.3 Clip SNRs
     SNR_spectral_NAA(SNR_spectral_NAA < 0) = NaN;
@@ -171,16 +172,8 @@ if(exist('NoiseScalingMatrix_spectral','var'))
         FWHM_NAA(FWHM_NAA > repmat(FWHM_mat_MedMad,size(FWHM_NAA))) = NaN;
     end
     
-%    fprintf('\nSize of SNR_spectral_NAA: ');
-%    size(SNR_spectral_NAA)
-%    fprintf('\nSize of csi: ');
-%    size(csi)
-%    fprintf('\n');
-    
-fprintf('\nCreate SNR for slices: ');    
     % 3.4 Create SNR Images
 	for z = 1:size(csi,3)
-        fprintf('%i ',z);
         SNRMap_fig = figure('visible','off');
         imagesc(squeeze(SNR_spectral_NAA(:,:,z)))
         colorbar
@@ -226,9 +219,6 @@ fprintf('\nCreate SNR for slices: ');
     
     
 end
-
-
-
 %% 3. Compute Spectral and Time SNR with Adapted Pseudo-Replica Method Cr
 
 
@@ -407,7 +397,6 @@ if(compute_SNR_flag)
     fclose(FWHM_NAA_file_fid);
 end
 
-
 if(exist('NoiseScalingMatrix_spectral','var'))
     SNR_spectral_file_fid = fopen(sprintf('%s/maps/Extra/SNR_NAA_PseudoReplica_spectral_map.raw',out_dir),'w');
     SNR_time_file_fid = fopen(sprintf('%s/maps/Extra/SNR_NAA_PseudoReplica_time_map.raw',out_dir),'w');
@@ -451,3 +440,4 @@ end
 
 
 
+end

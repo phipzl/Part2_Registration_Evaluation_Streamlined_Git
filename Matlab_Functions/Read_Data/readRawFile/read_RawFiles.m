@@ -43,7 +43,7 @@ function image = read_RawFiles(RawFile,ROW,COL,SLC,precision)
 
 Info = dir(RawFile);
 if(numel(Info) < 1 || Info.bytes == 0)
-	fprintf('\nScusi, but the file you gave me is zero-sized. Why should I even try to eat that?\n')
+	fprintf('\nScusi, but the file you gave me is zero-sized. Why should I even try to eat that?\n File: %s\n',RawFile);
 	image = [];
 	return;
 end
