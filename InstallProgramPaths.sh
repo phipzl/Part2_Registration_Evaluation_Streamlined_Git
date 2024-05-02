@@ -21,7 +21,7 @@ export rawtomincp='rawtominc'
 export minctorawp='minctoraw'
 
 # MATLAB Functions Folder
-LocalMatDir=$(pwd)
+LocalMatDir=$(dirname "${BASH_SOURCE[0]}")
 if [ -d "${LocalMatDir}/Matlab_Functions" ]; then
 	export MatlabFunctionsFolder="${LocalMatDir}/Matlab_Functions"
 else
@@ -29,10 +29,10 @@ else
 fi
 
 # Temporary Folder
-tmp_trunk="/ceph/mri.meduniwien.ac.at/scratch/radiology/nobackup/tmp_MRSI_processing/Part2/tmp"
-# tmp_trunk="$(pwd)/tmp"
-export tmp_trunk
+tmp_folder="/ceph/mri.meduniwien.ac.at/scratch/radiology/nobackup/tmp_MRSI_processing/Part2"
+# tmp_folder=$(pwd)
+export tmp_folder
 
-# MATLAB Runtime (runs compiled MATLAB code without required license)
+# MATLAB Runtime (runs compiled MATLAB code without license)
 LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/opt/MATLAB_Runtime_R2021b/v911/runtime/glnxa64:/opt/MATLAB_Runtime_R2021b/v911/bin/glnxa64:/opt/MATLAB_Runtime_R2021b/v911/sys/os/glnxa64:/opt/MATLAB_Runtime_R2021b/v911/sys/opengl/lib/glnxa64
 export MatlabCompiledFunctions="Matlab_Compiled"
