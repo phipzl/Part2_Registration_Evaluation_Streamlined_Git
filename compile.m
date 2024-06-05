@@ -11,13 +11,14 @@ additionalFiles = [
     "Matlab_Functions/NaNStatisticsToolBoxCopies/prctile_own.m"
     "Matlab_Functions/NaNStatisticsToolBoxCopies/mad_own.m"
     "Matlab_Functions/AdditionalMatlabFunctions/myrepmat/myrepmat.m"
-    "Matlab_Functions/MatlabSourceCode_3rdParty/Inpaint_nans/Inpaint_nans/inpaint_nans.m"    
+    "Matlab_Functions/AdditionalMatlabFunctions/mysize/size_MultiDims.m"
     "Matlab_Functions/SignalPostProcessing/B1correction/B1_Correction_Script.m"
     "Matlab_Functions/SignalPostProcessing/B1correction/B1correction.m"
     "Matlab_Functions/SignalPostProcessing/B1correction/B1correction_CreateExcitationProfile.m"
     "Matlab_Functions/SignalPostProcessing/B1correction/resampleobject.m"
     "Matlab_Functions/SignalPostProcessing/B1correction/WriteB1CorrectionMaps.m"
     "Matlab_Functions/SignalAnalysis/FWHM/fwhm_cr.m"
+    "Matlab_Functions/MatlabSourceCode_3rdParty/Inpaint_nans/Inpaint_nans/inpaint_nans.m"
 ];
 buildResults = compiler.build.standaloneApplication(file, 'AdditionalFiles', additionalFiles, 'OutputDir', 'Matlab_Compiled')
 
