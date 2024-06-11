@@ -13,6 +13,7 @@ CRLB_limit=40
 debug=0
 resample=0
 stddev_multiplier=6
+ratio_oc=6
 
 # Function to display usage information
 usage() {
@@ -25,10 +26,11 @@ usage() {
     echo "  -d                  Enable debug mode." >&2
     echo "  -r                  Enable resampling." >&2
     echo "  -m stddev_multiplier Specify the standard deviation multiplier for the outlier clip. Default: ${stddev_multiplier}." >&2
+    echo "  -n ratio_oc 	Specify the outlier clip for ratios. Default: ${ratio_oc}." >&2
 }
 
 # Parse command-line options
-while getopts ":o:s:f:c:m:dr" opt; do
+while getopts ":o:s:f:c:m:n:dr" opt; do
     case $opt in
         s) SNR_limit=$OPTARG ;;
         f) FWHM_limit=$OPTARG ;;
@@ -36,6 +38,7 @@ while getopts ":o:s:f:c:m:dr" opt; do
         d) debug=1 ;;
         r) resample=1 ;;
         m) stddev_multiplier=$OPTARG ;;
+        n) ratio_oc=$OPTARG ;;
         o) out_dir=$OPTARG ;;
         \?) echo "Invalid option: -$OPTARG" >&2
             usage
@@ -54,6 +57,7 @@ if [ "$debug" == 1 ]; then
     echo "CRLB_limit: $CRLB_limit"
     echo "Resampling: $resample"
     echo "Outlier clip multiplier: ${stddev_multiplier}x standard deviation"
+    echo "Outlier clip multiplier for ratios: ${ratio_oc}"
     echo "out_dir: $(basename ${out_dir}), full path:\n${out_dir}"
 fi
 
@@ -66,8 +70,13 @@ if [ "$#" -ne 0 ]; then
 fi
 
 # A few checks 
-if [ ! -d "$out_dir/maps" ]; then
-    echo "Error: 'maps' directory not found in the specified output directory (${out_dir})." >&2 && exit 1
+if [ ! -d "$out_dir/maps" ]; then			# if there is no subfolder "maps", check if we are already in "maps"
+	if [ -d "$out_dir/../maps" ]; then 		
+		out_dir=$out_dir/..					
+		echo "Note: It appears the variable out_dir pointed to the 'maps' folder. I fixed that for you."
+	else									
+    	echo "Error: 'maps' directory not found in the specified output directory (${out_dir})." >&2 && exit 1
+	fi
 elif [ ! -d "$out_dir/maps/Orig" ] || [ -z "$(ls -A $out_dir/maps/Orig)" ]; then
     echo "Error: 'Orig' directory in 'maps' is not found or empty (${out_dir}/maps/Orig)." >&2 && exit 1
 fi
@@ -81,7 +90,7 @@ fi
 
 cd ${out_dir}/maps/	
 # rm -rf CRLB_Masked Cr_Masked Met_Maps_Cr_O_masked Ratio_Maps_Cr_O_masked Met_Maps_masked Ratio_Maps_masked Extra_Maps_masked Met_Maps_Outlier_masked Met_Maps_Q_O_masked NAA_based_mask Met_Maps_NAA_masked Met_Maps_Outlier_NAA_masked Met_Maps_Q_O_NAA_masked Met_Maps_double_masked Masks Met_Maps_SNR_FWHM_CRLB_OC-${stddev_multiplier}xSD Ratio_Maps_SNR_FWHM_CRLB_OC-${stddev_multiplier}xSD Ratio_New
-mkdir -p Masks {Met,Ratio}_Maps_SNR_FWHM_CRLB{,_OC-${stddev_multiplier}xSD} Ratio_New
+mkdir -p Masks Met_Maps_SNR_FWHM_CRLB{,_OC-${stddev_multiplier}xSD} Ratio_Maps_SNR_FWHM_CRLB{,_OC-${ratio_oc}} Ratio_New
 
 echo -e "\n$(basename $out_dir)"
 
@@ -99,7 +108,7 @@ mincmath -clobber -quiet -mult	Masks/mask_CRLBsum_tCho_tCr-lt-300.mnc	Masks/mask
 
 echo -e "Creating mask for Cr SNR >${SNR_limit} and FWHM <${FWHM_limit}."
 [ $debug == 1 ] && read -p "Proceed?"
-mincmath -clobber -quiet -nsegment -const2 0.00  ${SNR_limit}	Extra/SNR_Cr_PseudoReplica_spectral_map.mnc 	Masks/mask_SNR-gt-${SNR_limit}.mnc  	 	# mask_SNR.mnc:		Cr SNR  < ${SNR_limit} --> 1
+mincmath -clobber -quiet -nsegment -const2 0.00  ${SNR_limit}	Extra/SNR_map.mnc 				Masks/mask_SNR-gt-${SNR_limit}.mnc  	 	# mask_SNR.mnc:		Cr SNR  < ${SNR_limit} --> 1
 mincmath -clobber -quiet -nsegment -const2 ${FWHM_limit} 9999	Extra/FWHM_map.mnc     				Masks/mask_FWHM-lt-${FWHM_limit}.mnc 		# mask_FWHM.mnc: 	FWHM > 0.15 --> 1
 mincmath -clobber -quiet -mult 					Masks/mask_SNR-gt-${SNR_limit}.mnc		Masks/mask_FWHM-lt-${FWHM_limit}.mnc \
 								Masks/mask_Cr_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc  					# mask_Cr_SNR-gt-2.5_FWHM-lt-0.15.mnc thus requires:
@@ -185,17 +194,15 @@ for denom in NAA+NAAG Cr+PCr; do
 		mincmath -clobber -quiet -mult Ratio_New/${met}_RatTo${denom}_map.mnc 				Masks/mask_CRLB_FWHM_SNR_${met}.mnc  	Ratio_Maps_SNR_FWHM_CRLB/${met}_RatTo${denom}_map_tmp.mnc	# Enumerator CRLB mask
 		mincmath -clobber -quiet -mult Ratio_Maps_SNR_FWHM_CRLB/${met}_RatTo${denom}_map_tmp.mnc 	Masks/mask_CRLB_FWHM_SNR_${denom}.mnc  	Ratio_Maps_SNR_FWHM_CRLB/${met}_RatTo${denom}_map.mnc 	# Denominator CRLB mask 
 		
-		# Outlier clip: clamp to [0, n*stddev]
-		output=$(mincstats Ratio_New/${met}_RatTo${denom}_map.mnc -stddev)
-		oc=$(echo "$output" | grep -oP 'Stddev:\s+\K\d+(\.\d+)?' | awk "{printf \"%.0f\", (\$1 * ${stddev_multiplier}) + 0.5}")
-		mincmath -clobber -quiet -clamp -const2 0 $oc 	Ratio_Maps_SNR_FWHM_CRLB/${met}_RatTo${denom}_map.mnc 		Ratio_Maps_SNR_FWHM_CRLB_OC-${stddev_multiplier}xSD/${met}_RatTo${denom}_map_tmp.mnc 
-		mincmath -clobber -quiet -mult 			Ratio_Maps_SNR_FWHM_CRLB_OC-${stddev_multiplier}xSD/${met}_RatTo${denom}_map_tmp.mnc mask.mnc 	Ratio_Maps_SNR_FWHM_CRLB_OC-${stddev_multiplier}xSD/${met}_RatTo${denom}_map.mnc &
+		# Outlier clip: clamp to [0, ratio_oc]
+		mincmath -clobber -quiet -clamp -const2 0 $ratio_oc 	Ratio_Maps_SNR_FWHM_CRLB/${met}_RatTo${denom}_map.mnc 			Ratio_Maps_SNR_FWHM_CRLB_OC-${ratio_oc}/${met}_RatTo${denom}_map_tmp.mnc 
+		mincmath -clobber -quiet -mult 	Ratio_Maps_SNR_FWHM_CRLB_OC-${ratio_oc}/${met}_RatTo${denom}_map_tmp.mnc 	mask.mnc 	Ratio_Maps_SNR_FWHM_CRLB_OC-${ratio_oc}/${met}_RatTo${denom}_map.mnc &
 	done
 done
 
 wait
 echo -e "Remove tmp files.\n"
-rm -f Masks/*_tmp.mnc {Met,Ratio}_Maps_SNR_FWHM_CRLB{,_OC-${stddev_multiplier}xSD}/*_tmp.mnc 
+rm -f Masks/*_tmp.mnc Met_Maps_SNR_FWHM_CRLB{,_OC-${stddev_multiplier}xSD}/*_tmp.mnc Ratio_Maps_SNR_FWHM_CRLB{,_OC-${ratio_oc}}/*_tmp.mnc
 
 
 
