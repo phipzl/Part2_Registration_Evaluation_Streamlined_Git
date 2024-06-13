@@ -347,7 +347,7 @@ for iiii=1:spectraloop
 
 
     %% 7. Compute SNR
-    if (iiii==1)
+    if (iiii == 1 && WaterRefState ~= 3)
         ComputeSNR(out_dir, local_folder, compute_SNR_flag, SubBas_flag, MetData_amp, MetData_amp_title)
     end
 
