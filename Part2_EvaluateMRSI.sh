@@ -368,27 +368,33 @@ mkdir -p "${out_dir}/maps/Extra"
 #1.
 ############ Uncompress CoordFiles and Spectral Files ##############
 if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # Run only if the whole script is run
-	echo -e "\n\n1. Uncompress the coord files\n"
-	if [ ! -d "${local_folder}/spectra/CoordFiles" ]; then
-		if [ -e "${out_dir}/CoordFiles.tar.gz" ]; then
-			printf "\nUncompress Coordfiles ... "
-			mkdir -p "${local_folder}/spectra"
-			tar xfz "${out_dir}/CoordFiles.tar.gz" -C "${local_folder}/spectra"
-			printf "finished."
+    echo -e "\n\n1. Uncompress the CoordFiles and Spectral files\n"	
+
+    for target in "spectra" "water_spectra"; do
+        
+        # If folder is empty
+        if [[ ! -d "${local_folder}/${target}" || ! "$(ls -A "${local_folder}/${target}")" ]]; then
+            
+            if [[ -f "${out_dir}/${target}.tar.gz" ]]; then # compressed spectra available
+                if [[ "$local_folder" != "$out_dir" ]]; then
+                    cp "${out_dir}/${target}.tar.gz" "${local_folder}/${target}.tar.gz"
 		fi
-	fi
-	if [ -d "${out_dir}/spectra/CoordFiles" ]; then
-		if [[ ! "$local_folder" == "$out_dir" ]]; then
-			mkdir -p "${local_folder}/spectra"
-			cp -R "${out_dir}/spectra/CoordFiles" "${local_folder}/spectra/CoordFiles"
-		fi
-	fi
-	if [ -d "${out_dir}/Compressed_Spectra" ]; then
-		"${curdir}/Bash_Functions/DataCompression/data_decompression.sh" -s 1 -o "$out_dir"
-	fi
-	if [ -d "${out_dir}/Compressed_Water_Spectra" ]; then
-		"${curdir}/Bash_Functions/DataCompression/data_decompression.sh" -w 1 -o "$out_dir"
-	fi
+
+                mkdir -p "${local_folder}/${target}"
+                tar xf "${local_folder}/${target}.tar.gz" -C "${local_folder}/${target}" --strip-components=1
+            
+            else # spectra available in out_dir
+                if [[ -d "${out_dir}/${target}" ]]; then
+                    if [[ "$local_folder" != "$out_dir" ]]; then
+                        cp -r "${out_dir}/${target}" "${local_folder}/${target}"
+                    fi
+                fi
+            fi
+
+        fi
+
+    done
+
 fi
 
 #2.
@@ -586,22 +592,30 @@ else
 	echo -e "\n\n11. COMPRESS the SNR computation output: SKIPPED.\n\n"
 fi
 
-#12. Compress the CoordFiles
-if [ -d "${local_folder}/spectra/CoordFiles" ]; then
-	echo -e "\n\n12. COMPRESS THE CoordFiles.\n\n"
-	# jump to the folder
-	cd "${local_folder}/spectra" || exit
-	# Compress it
-	tar cfz "${local_folder}/CoordFiles.tar.gz" CoordFiles
-	# remove the uncompressed stuff
-	rm -R ./CoordFiles
+#12. Compress the CoordFiles and Spectral Files
+
+if [[ $dont_compress_spectra_flag -eq 0 ]]; then
+    echo -e "\n\n12. COMPRESS THE CoordFiles and Spectral Files.\n\n"
+
+    # Check if pigz is installed, which is a parallel implementation of gzip
+    compress_program=$(command -v pigz || echo gzip)
+    
+    for target in "spectra" "water_spectra"; do
+        
+        if [[ -d "${local_folder}/${target}" && ! -f "${out_dir}/${target}.tar.gz" ]]; then
+        
+            tar cf "${local_folder}/${target}.tar.gz" --use-compress-program="$compress_program" -C "${local_folder}" "${target}" && rm -rf "${local_folder:?}/${target}"
+        
 	if [[ ! "$local_folder" == "$out_dir" ]]; then
-		cp "${local_folder}/CoordFiles.tar.gz" "${out_dir}/CoordFiles.tar.gz"
+                cp "${local_folder}/${target}.tar.gz" "${out_dir}/${target}.tar.gz"            
+            fi
+
 	fi
-	# jump back to original folder
-	cd "$curdir" || exit
+
+    done
+
 else
-	echo -e "\n\n12. COMPRESS the CoordFiles: SKIPPED.\n\n"
+    echo -e "\n\n12. COMPRESS the Files: SKIPPED.\n\n"
 fi
 
 #13.
@@ -609,14 +623,6 @@ fi
 echo -e "\n\n13. REMOVE Seg_temp FOLDER.\n\n"
 rm -R -f "${out_dir}/maps/Seg_temp"
 
-#14. Compress the Spectra Folders
-cd "$curdir" || exit
-if [ $dont_compress_spectra_flag -eq 0 ]; then
-	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/ using data_compression.sh (running in the background).\n\n"
-	"${curdir}/Bash_Functions/DataCompression/data_compression.sh" -s 1 -w 1 -o "$out_dir" && echo "Compression of spectra completed." & # v3 -> no output, ampersand -> runs in background
-else
-	echo -e "\n\n14. COMPRESS folders spectra/ and water_spectra/: SKIPPED.\n\n"
-fi
 
 ############ WRITE THE SOURCECODE THAT WAS USED TO OUT-DIR ############
 echo -e "\n\n15. WRITE THE USED SOURCECODE TO out-dir.\n\n"
@@ -655,8 +661,8 @@ if [[ ! "$local_folder" == "$out_dir" ]]; then
 fi
 
 # Copy the logfile and remove the tmp_dir as last step
-echo "Copy logfile from ${logfile} to ${local_folder}/logfile_part2.log"
-cp "$logfile" "${local_folder}/logfile_part2.log"
+echo "Copy logfile from ${logfile} to ${out_dir}/logfile_part2.log"
+cp "$logfile" "${out_dir}/logfile_part2.log"
 rm -R "$abs_tmp_dir"
 
 TerminateProgram $DebugFlag
