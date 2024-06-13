@@ -1,6 +1,7 @@
 %% 1. Load Data, Return to Invoking Script if Necessary
 function ComputeSNR(out_dir, local_folder, compute_SNR_flag, SubBas_flag, MetData_amp, MetData_amp_title)
 load([out_dir '/CombinedCSI.mat'])
+csi = csi.Data;
 
 if(~compute_SNR_flag && ~exist('NoiseScalingMatrix_spectral','var'))
 	return		% to the calling script, without doing nothing.
@@ -88,7 +89,7 @@ if(exist('NoiseScalingMatrix_spectral','var'))
         Signal_pos = find(logical(cellfun(@numel,regexpi(MetData_amp_title, 'NAA'))));
     end
     SNR_time_NAA = squeeze(MetData_amp(:,:,:,Signal_pos)) ./ NoiseScalingMatrix_time;
-
+    SNR_time_NAA(SNR_time_NAA == 0) = NaN;
 
     
     
@@ -399,14 +400,16 @@ end
 
 if(exist('NoiseScalingMatrix_spectral','var'))
     SNR_spectral_file_fid = fopen(sprintf('%s/maps/Extra/SNR_NAA_PseudoReplica_spectral_map.raw',out_dir),'w');
-    SNR_time_file_fid = fopen(sprintf('%s/maps/Extra/SNR_NAA_PseudoReplica_time_map.raw',out_dir),'w');
-    FWHM_NAA_file_fid = fopen(sprintf('%s/maps/Extra/FWHM_NAA_map.raw',out_dir),'w');
+    SNR_time_file_fid = fopen(sprintf('%s/maps/Extra/SNR_NAA_PseudoReplica_time_map.raw',out_dir),'w');    
     fwrite(SNR_spectral_file_fid,SNR_spectral_NAA,'float');
-    fwrite(SNR_time_file_fid,SNR_time_NAA,'float');
-    fwrite(FWHM_NAA_file_fid,FWHM_NAA,'float');
+    fwrite(SNR_time_file_fid,SNR_time_NAA,'float');    
     fclose(SNR_spectral_file_fid);
-    fclose(SNR_time_file_fid);
-    fclose(FWHM_NAA_file_fid);
+    fclose(SNR_time_file_fid);    
+    if(Par.Flags.FirstOrderPhaseCorr_flag)
+        FWHM_NAA_file_fid = fopen(sprintf('%s/maps/Extra/FWHM_NAA_map.raw',out_dir),'w');
+        fwrite(FWHM_NAA_file_fid,FWHM_NAA,'float');
+        fclose(FWHM_NAA_file_fid);
+    end
 end
 
 if(exist('NoiseScalingMatrix_spectral','var'))
