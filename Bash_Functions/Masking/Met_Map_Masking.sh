@@ -100,17 +100,17 @@ else
     ratiofolder=Ratio_Maps_SNR_FWHM_CRLB
 fi
 
-# Info file
-touch $metfolder/infos.txt
-echo -e "Patient: $(basename $(realpath "$out_dir"))\nFull path: $(realpath "$out_dir")\nSNR limit: ${SNR_limit}\nFWHM limit: ${FWHM_limit}\nCRLB limit: ${CRLB_limit}\nOutlier clip multiplier: ${stddev_multiplier}x standard deviation\nOutlier clip multiplier for ratios: ${ratio_oc}\nResampling: ${resample}\nLong folder names: ${longfoldernames}\nDelete existing met and ratio maps: ${delete_existing}\nInfo file location: ${metfolder}/infos.txt" > $metfolder/infos.txt
-
-# Start with operations 
-echo -e "\n$(basename $(realpath "$out_dir"))"
-
 # Create directories and delete existing ones if requested
 cd ${out_dir}/maps/
 [ $delete_existing == 1 ] && echo "Deleting existing folders." && rm -rf {Met,Ratio}_Maps_SNR*FWHM*CRLB* Ratio_Ńew Masks
 mkdir -p Ratio_New Masks/Mets ${metfolder}{,_OC-${stddev_multiplier}xSD} ${ratiofolder}{,_OC-${ratio_oc}}
+
+# Info file
+touch $out_dir/maps/$metfolder/infos.txt
+echo -e "Patient: $(basename $(realpath "$out_dir"))\nFull path: $(realpath "$out_dir")\nSNR limit: ${SNR_limit}\nFWHM limit: ${FWHM_limit}\nCRLB limit: ${CRLB_limit}\nOutlier clip multiplier: ${stddev_multiplier}x standard deviation\nOutlier clip multiplier for ratios: ${ratio_oc}\nResampling: ${resample}\nLong folder names: ${longfoldernames}\nDelete existing met and ratio maps: ${delete_existing}\nInfo file location: ${metfolder}/infos.txt" > $out_dir/maps/$metfolder/infos.txt
+
+# Start with operations 
+echo -e "\n$(basename $(realpath "$out_dir"))"
 
 # Create tCho+tCr CRLB mask
 echo -e "Creating mask_CRLBsum_FWHM, which demands a FWHM < ${FWHM_limit} and CRLB(tCho) + CRLB(tCr) < 300. Note that this is not used."
