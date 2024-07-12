@@ -113,52 +113,58 @@ echo -e "Patient: $(basename $(realpath "$out_dir"))\nFull path: $(realpath "$ou
 echo -e "\n$(basename $(realpath "$out_dir"))"
 
 # Create tCho+tCr CRLB mask
-echo -e "Creating mask_CRLBsum_FWHM, which demands a FWHM < ${FWHM_limit} and CRLB(tCho) + CRLB(tCr) < 300. Note that this is not used."
-[ $debug == 1 ] && read -p "Proceed?"
-mincmath -clobber -quiet -add Orig/Cr+PCr_sd_map.mnc Orig/GPC+PCh_sd_map.mnc Masks/map_CRLBsum_tCho_tCr.mnc
-mincmath -clobber -quiet -nsegment -const2 300 9999 Masks/map_CRLBsum_tCho_tCr.mnc Masks/mask_CRLBsum_tCho_tCr-lt-300.mnc
-mincmath -clobber -quiet -nsegment -const2 ${FWHM_limit} 9999 Extra/FWHM_map.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc
-mincmath -clobber -quiet -mult Masks/mask_CRLBsum_tCho_tCr-lt-300.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc Masks/mask_CRLBsum-lt-300_FWHM-lt-${FWHM_limit}.mnc
+{
+	echo -e "Creating mask_CRLBsum_FWHM, which demands a FWHM < ${FWHM_limit} and CRLB(tCho) + CRLB(tCr) < 300. Note that this is not used."
+	[ $debug == 1 ] && read -p "Proceed?"
+	mincmath -clobber -quiet -add Orig/Cr+PCr_sd_map.mnc Orig/GPC+PCh_sd_map.mnc Masks/map_CRLBsum_tCho_tCr.mnc
+	mincmath -clobber -quiet -nsegment -const2 300 9999 Masks/map_CRLBsum_tCho_tCr.mnc Masks/mask_CRLBsum_tCho_tCr-lt-300.mnc
+	mincmath -clobber -quiet -nsegment -const2 ${FWHM_limit} 9999 Extra/FWHM_map.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc
+	mincmath -clobber -quiet -mult Masks/mask_CRLBsum_tCho_tCr-lt-300.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc Masks/mask_CRLBsum-lt-300_FWHM-lt-${FWHM_limit}.mnc
 
-[ $resample == 1 ] && mincresample Masks/mask_CRLBsum-lt-300_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_CRLBsum_FWHM_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
+	[ $resample == 1 ] && mincresample Masks/mask_CRLBsum-lt-300_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_CRLBsum_FWHM_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
+} & 
 
 # Create SNR and FWHM masks
-echo -e "Create mask for SNR >${SNR_limit} and FWHM <${FWHM_limit}."
-[ $debug == 1 ] && read -p "Proceed?"
-mincmath -clobber -quiet -nsegment -const2 ${FWHM_limit} 9999 Extra/FWHM_map.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc
+{
+	echo -e "Create mask for SNR >${SNR_limit} and FWHM <${FWHM_limit}."
+	[ $debug == 1 ] && read -p "Proceed?"
+	mincmath -clobber -quiet -nsegment -const2 ${FWHM_limit} 9999 Extra/FWHM_map.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc
 
-if [ -f Extra/SNR_map.mnc ]; then
-    snr_file="Extra/SNR_map.mnc"
-    echo "Using SNR_map.mnc in Extra/ for SNR mask." >> $metfolder/infos.txt
-elif [ -f Extra/SNR_NAA_PseudoReplica_spectral_map.mnc ]; then
-    snr_file="Extra/SNR_NAA_PseudoReplica_spectral_map.mnc"
-    echo "Using SNR_NAA_PseudoReplica_spectral_map.mnc in Extra/ for SNR mask." >> $metfolder/infos.txt
-elif [ -f Extra/SNR_Cr_PseudoReplica_spectral_map.mnc ]; then
-    snr_file="Extra/SNR_Cr_PseudoReplica_spectral_map.mnc"
-    echo "Using SNR_Cr_PseudoReplica_spectral_map.mnc in Extra/ for SNR mask." >> $metfolder/infos.txt
-else
-    echo "Error: No SNR file found in the Extra directory." >&2 
-    exit 1
-fi
-
-mincmath -clobber -quiet -nsegment -const2 0 ${SNR_limit} ${snr_file} Masks/mask_SNR-gt-${SNR_limit}.mnc
-mincmath -clobber -quiet -mult Masks/mask_SNR-gt-${SNR_limit}.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc
-[ $resample == 1 ] && mincresample Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
+	if [ -f Extra/SNR_map.mnc ]; then
+	    snr_file="Extra/SNR_map.mnc"
+	    echo "Using SNR_map.mnc in Extra/ for SNR mask." >> $metfolder/infos.txt
+	elif [ -f Extra/SNR_NAA_PseudoReplica_spectral_map.mnc ]; then
+	    snr_file="Extra/SNR_NAA_PseudoReplica_spectral_map.mnc"
+	    echo "Using SNR_NAA_PseudoReplica_spectral_map.mnc in Extra/ for SNR mask." >> $metfolder/infos.txt
+	elif [ -f Extra/SNR_Cr_PseudoReplica_spectral_map.mnc ]; then
+	    snr_file="Extra/SNR_Cr_PseudoReplica_spectral_map.mnc"
+	    echo "Using SNR_Cr_PseudoReplica_spectral_map.mnc in Extra/ for SNR mask." >> $metfolder/infos.txt
+	else
+	    echo "Error: No SNR file found in the Extra directory." >&2 
+	    exit 1
+	fi
+	mincmath -clobber -quiet -nsegment -const2 0 ${SNR_limit} ${snr_file} Masks/mask_SNR-gt-${SNR_limit}.mnc
+	mincmath -clobber -quiet -mult Masks/mask_SNR-gt-${SNR_limit}.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc
+	[ $resample == 1 ] && mincresample Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
+} &
 
 # Create CRLB masks
-echo -e "Create CRLB masks (CRLB <${CRLB_limit}%)."
-[ $debug == 1 ] && read -p "Proceed?"
-for f in Orig/*.mnc; do
-    file_name=$(basename "$f")
-    ext="${f##*.}"
-    met=$(basename "$f" | cut -d '_' -f 1)
-    [ ${met} == "MM" ] && met="MM_mea" # Exception for MM_mea
+{
+	echo -e "Create CRLB masks (CRLB <${CRLB_limit}%)."
+	[ $debug == 1 ] && read -p "Proceed?"
+	for f in Orig/*.mnc; do
+	    file_name=$(basename "$f")
+	    ext="${f##*.}"
+	    met=$(basename "$f" | cut -d '_' -f 1)
+	    [ ${met} == "MM" ] && met="MM_mea" # Exception for MM_mea
 
-    if [[ "$f" =~ "_sd_" ]]; then
-        mincmath -clobber -quiet -segment -const2 0 ${CRLB_limit} Orig/${met}_sd_map.mnc Masks/Mets/mask_CRLB-lt-${CRLB_limit}_${met}_tmp.mnc
-        mincmath -clobber -quiet -mult Masks/Mets/mask_CRLB-lt-${CRLB_limit}_${met}_tmp.mnc mask.mnc Masks/Mets/mask_CRLB-lt-${CRLB_limit}_${met}.mnc &
-    fi
-done
+	    if [[ "$f" =~ "_sd_" ]]; then
+		mincmath -clobber -quiet -segment -const2 0 ${CRLB_limit} Orig/${met}_sd_map.mnc Masks/Mets/mask_CRLB-lt-${CRLB_limit}_${met}_tmp.mnc
+		mincmath -clobber -quiet -mult Masks/Mets/mask_CRLB-lt-${CRLB_limit}_${met}_tmp.mnc mask.mnc Masks/Mets/mask_CRLB-lt-${CRLB_limit}_${met}.mnc &
+	    fi
+	done
+	wait
+} &
 wait
 
 # Combine SNR, FWHM and CRLB masks
@@ -191,7 +197,9 @@ wait
 # Recreate ratio maps
 echo -e "Creating Ratio_New."
 [ $debug == 1 ] && read -p "Proceed?"
-for denom in NAA+NAAG Cr+PCr; do
+# Define a function and run it for both cases in parallel
+create_ratios() {
+    local denom=$1
     echo -e "-Ratios to ${denom}"
     for f in Orig/*_amp_map.mnc; do
         met=$(basename "$f" | cut -d '_' -f 1)
@@ -200,13 +208,17 @@ for denom in NAA+NAAG Cr+PCr; do
 
         mincmath -clobber -quiet -div ${metfolder}_OC-${stddev_multiplier}xSD/${met}_amp_map.mnc ${metfolder}_OC-${stddev_multiplier}xSD/${denom}_amp_map.mnc Ratio_New/${met}_RatTo${denom}_map.mnc &
     done
-done
+    wait
+}
+create_ratios "NAA+NAAG" &
+create_ratios "Cr+PCr" &
 wait
-
 
 echo -e "Apply combined SNR mask, FWHM mask, metabolite-specific CRLB masks, a brain mask and an outlier filter to Ratios."
 [ $debug == 1 ] && read -p "Proceed?"
-for denom in NAA+NAAG Cr+PCr; do
+# Define a function and run it for both cases in parallel
+apply_masks_and_filters() {
+    local denom=$1
     echo -e "-Ratios to ${denom}"
     for f in Ratio_New/*_RatToCr+PCr_map.mnc; do
         met=$(basename "$f" | cut -d '_' -f 1)
@@ -220,7 +232,10 @@ for denom in NAA+NAAG Cr+PCr; do
         mincmath -clobber -quiet -clamp -const2 0 $ratio_oc ${ratiofolder}/${met}_RatTo${denom}_map.mnc ${ratiofolder}_OC-${ratio_oc}/${met}_RatTo${denom}_map_tmp.mnc
         mincmath -clobber -quiet -mult ${ratiofolder}_OC-${ratio_oc}/${met}_RatTo${denom}_map_tmp.mnc mask.mnc ${ratiofolder}_OC-${ratio_oc}/${met}_RatTo${denom}_map.mnc &
     done
-done
+    wait
+}
+apply_masks_and_filters "NAA+NAAG" &
+apply_masks_and_filters "Cr+PCr" &
 wait
 
 echo -e "Remove tmp files.\n" 
