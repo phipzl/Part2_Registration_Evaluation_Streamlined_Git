@@ -48,9 +48,10 @@ done
 
 cd ${out_dir}/maps/
 log "\nClearing directories..."
-rm -R -f Concentration_Estimate_Maps CE_stuff
-mkdir -p Concentration_Estimate_Maps CE_stuff CE_stuff/CorrectionMaps CE_stuff/WREF CE_stuff/Met_Maps_Corrected CE_stuff/Ratio_to_Water CE_stuff/Concentration_Estimate_Maps_prep CE_stuff/Concentration_Estimate_Ratio_B1cToT1c
-mv CorrectionMaps_{B1c,T1c}/* CE_stuff/CorrectionMaps/ && rm CorrectionMaps_{B1c,T1c} -r
+rm -R -f Concentration_Estimate_Maps CE_stuff/WREF CE_stuff/Met_Maps_Corrected CE_stuff/Ratio_to_Water CE_stuff/Concentration_Estimate_Maps_prep CE_stuff/Concentration_Estimate_Ratio_B1cToT1c
+mkdir -p Concentration_Estimate_Maps CE_stuff/WREF CE_stuff/Met_Maps_Corrected CE_stuff/Ratio_to_Water CE_stuff/Concentration_Estimate_Maps_prep CE_stuff/Concentration_Estimate_Ratio_B1cToT1c
+[ -d CorrectionMaps_B1c ] && mv CorrectionMaps_B1c/* CE_stuff/CorrectionMaps/ && rm CorrectionMaps_B1c -r # backwards compatibility
+[ -d CorrectionMaps_T1c ] && mv CorrectionMaps_T1c/* CE_stuff/CorrectionMaps/ && rm CorrectionMaps_T1c -r
 
 # Just to prevent errors when manually calling the script:
 # [ ! $(which mincmath) == "/opt/minc/bin/mincmath" ] && echo "Updating PATH to change the mincmath version to /opt/minc/bin/mincmath..." && which mincmath && PATH=/opt/minc/bin:/opt/minc/1.9.18/bin:$PATH && echo "->" && which mincmath && echo -e "" 
