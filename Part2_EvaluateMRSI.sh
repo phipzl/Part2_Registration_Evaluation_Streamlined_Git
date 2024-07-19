@@ -366,7 +366,7 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then   
 			if [ -e "${out_dir}/CoordFiles.tar.gz" ]; then
 				printf "\nUncompress Coordfiles ... "
 				mkdir -p $local_folder/spectra
-				tar xfz ${out_dir}/CoordFiles.tar.gz -C ${local_folder}/spectra
+				tar xfz ${out_dir}/CoordFiles.tar.gz -C ${local_folder}/spectra & 
 				wait
 				printf "finished."
 			fi
@@ -477,7 +477,7 @@ if [[ $T1_and_water_correction_flag -eq 1 ]]; then
 
 	if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
 		echo -e "\n\n9. T1 correction, B1 correction and water referencing. \n\n"
-		./Bash_Functions/WREF/GH_T1_WREF_weighting_v2.sh
+		./Bash_Functions/WREF/CE_calculation.sh
 	else
 		echo -e "\n\n9.Please set -C 1 to enable T1/B1 and water reference corrections! Do not forget to enable the segmentation flag too!\n\n"
 	fi

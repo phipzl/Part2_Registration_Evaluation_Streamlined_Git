@@ -40,7 +40,7 @@ while getopts "o:bdv" opt; do
 		\?) usage	;;
 	esac
 done
-[ $debugging -eq 1 ] && echo -e "\nDEBUG MODE\n" && pwd # && echo -e "\n" 
+[ $debugging -eq 1 ] && echo -e "\nDEBUG MODE\n" && sleep 1 # && echo -e "\n" 
 
 # Check if output directory is set and contains a maps/ folder
 [ -z $out_dir ] && usage
@@ -50,14 +50,16 @@ cd ${out_dir}/maps/
 log "\nClearing directories..."
 rm -R -f Concentration_Estimate_Maps CE_stuff
 mkdir -p Concentration_Estimate_Maps CE_stuff CE_stuff/CorrectionMaps CE_stuff/WREF CE_stuff/Met_Maps_Corrected CE_stuff/Ratio_to_Water CE_stuff/Concentration_Estimate_Maps_prep CE_stuff/Concentration_Estimate_Ratio_B1cToT1c
+mv CorrectionMaps_{B1c,T1c}/* CE_stuff/CorrectionMaps/ && rm CorrectionMaps_{B1c,T1c} -r
 
 # Just to prevent errors when manually calling the script:
 # [ ! $(which mincmath) == "/opt/minc/bin/mincmath" ] && echo "Updating PATH to change the mincmath version to /opt/minc/bin/mincmath..." && which mincmath && PATH=/opt/minc/bin:/opt/minc/1.9.18/bin:$PATH && echo "->" && which mincmath && echo -e "" 
 
 # Correction maps are calculated as suggested by Gasparovic et al. Now all this is nodone in B1correction.m and saved in ${metabolite}_Comb_{T1,B1}_corr_map.mnc 
 debug_pause 1
-mincmath -clobber -div Met_Maps_SNR_FWHM_CRLB/Water_amp_map.mnc CE_stuff/CorrectionMaps/water_Comb_B1_corr_map.mnc CE_stuff/WREF/Water_amp_map_b1c.mnc &
-mincmath -clobber -div Met_Maps_SNR_FWHM_CRLB/Water_amp_map.mnc CE_stuff/CorrectionMaps/water_Comb_T1_corr_map.mnc CE_stuff/WREF/Water_amp_map_t1c.mnc &
+mincmath -clobber -quiet -div Met_Maps_SNR_FWHM_CRLB/Water_amp_map.mnc CE_stuff/CorrectionMaps/water_Comb_B1_corr_map.mnc CE_stuff/WREF/Water_amp_map_b1c.mnc &
+mincmath -clobber -quiet -div Met_Maps_SNR_FWHM_CRLB/Water_amp_map.mnc CE_stuff/CorrectionMaps/water_Comb_T1_corr_map.mnc CE_stuff/WREF/Water_amp_map_t1c.mnc &
+wait
 
 debug_pause 2
 log "\nApply T1 and B1 weighting to Cr_O_masked maps" # omitted: Asp, Ala Cit Tn Cys Try Thr
