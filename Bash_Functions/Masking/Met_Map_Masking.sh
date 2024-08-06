@@ -37,7 +37,7 @@ usage() {
 # Parse command-line options
 while getopts ":o:s:f:c:m:n:dDrl?" opt; do
     case $opt in
-        o) out_dir=$OPTARG ;;
+        o) out_dir=$(realpath $OPTARG) ;;
         s) SNR_limit=$OPTARG ;;
         f) FWHM_limit=$OPTARG ;;
         c) CRLB_limit=$OPTARG ;;
@@ -65,10 +65,11 @@ if [ "$debug" == 1 ]; then
     echo "CRLB_limit: $CRLB_limit"
     echo "Outlier clip multiplier: ${stddev_multiplier}x standard deviation"
     echo "Outlier clip multiplier for ratios: ${ratio_oc}"
-    echo "out_dir: $(basename ${out_dir}), full path:\n${out_dir}"
+    echo -e "out_dir: $(basename ${out_dir}), full path:\n${out_dir}"
     echo "Resampling: $resample"
     echo "Long folder names: $longfoldernames"
     echo "Delete existing met and ratio maps: $delete_existing"
+    read -p "Proceed?"
 fi
 
 # Shift the positional parameters to ignore parsed options & check if there are any additional arguments
