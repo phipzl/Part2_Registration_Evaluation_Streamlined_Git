@@ -91,8 +91,8 @@ debug_pause "Starting with main script..."
 
 cd ${out_dir}/maps/
 log "Clearing directories..."
-rm -R -f Concentration_Estimate_Maps CE_Maps CE_Stuff/Concentration_Estimate_Maps CE_Stuff/WREF CE_Stuff/T1cor CE_Stuff/Met_Maps_Corrected CE_Stuff/Ratio_to_Water CE_Stuff/Concentration_Estimate_Maps_prep CE_Stuff/Concentration_Estimate_Ratio_B1cToT1c
-mkdir -p CE_Maps CE_Stuff/Concentration_Estimate_Maps CE_Stuff/WREF CE_Stuff/T1cor CE_Stuff/Met_Maps_Corrected CE_Stuff/Ratio_to_Water CE_Stuff/Concentration_Estimate_Maps_prep CE_Stuff/Concentration_Estimate_Ratio_B1cToT1c
+rm -R -f Concentration_Estimate_Maps CE_Maps CE_Stuff/Concentration_Estimate_Maps CE_Stuff/WREF CE_Stuff/Met_Maps_Corrected CE_Stuff/Ratio_to_Water CE_Stuff/Concentration_Estimate_Maps_prep CE_Stuff/Concentration_Estimate_Ratio_B1cToT1c
+mkdir -p CE_Maps CE_Stuff/Concentration_Estimate_Maps CE_Stuff/WREF CE_Stuff/Met_Maps_Corrected CE_Stuff/Ratio_to_Water CE_Stuff/Concentration_Estimate_Maps_prep CE_Stuff/Concentration_Estimate_Ratio_B1cToT1c
 mkdir -p CE_Stuff/CorrectionMaps
 [ -d CorrectionMaps_B1c ] && mv CorrectionMaps_B1c/* CE_Stuff/CorrectionMaps/ && rm CorrectionMaps_B1c -r # backwards compatibility
 [ -d CorrectionMaps_T1c ] && mv CorrectionMaps_T1c/* CE_Stuff/CorrectionMaps/ && rm CorrectionMaps_T1c -r

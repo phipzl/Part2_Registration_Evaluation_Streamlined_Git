@@ -48,11 +48,11 @@ fprintf('\n\nCalling B1correction.m with voltage: %i V.\n', voltage);
 % Writing maps
 fprintf('\n\nWriting correction maps.\n');
 pause(1)
-B1corr_dir = sprintf('%s/maps/CE_stuff/CorrectionMaps',out_dir);
+B1corr_dir = sprintf('%s/maps/CE_Stuff/CorrectionMaps',out_dir);
 mkdir(B1corr_dir)
 WriteB1CorrectionMaps(CorrectionMaps, B1corr_dir, 'B1_');
 
-T1corr_dir = sprintf('%s/maps/CE_stuff/CorrectionMaps',out_dir);
+T1corr_dir = sprintf('%s/maps/CE_Stuff/CorrectionMaps',out_dir);
 mkdir(T1corr_dir)
 WriteB1CorrectionMaps(CorrectionMaps_T1only, T1corr_dir, 'T1_');
 

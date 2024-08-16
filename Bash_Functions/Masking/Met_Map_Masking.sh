@@ -123,7 +123,7 @@ echo -e "\n$(basename $(realpath "$out_dir"))"
 	mincmath -clobber -quiet -mult Masks/mask_CRLBsum_tCho_tCr-lt-300.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc Masks/mask_CRLBsum-lt-300_FWHM-lt-${FWHM_limit}.mnc
 
 	[ $resample == 1 ] && mincresample Masks/mask_CRLBsum-lt-300_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_CRLBsum_FWHM_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
-} & 
+}
 
 # Create SNR and FWHM masks
 {
@@ -147,7 +147,7 @@ echo -e "\n$(basename $(realpath "$out_dir"))"
 	mincmath -clobber -quiet -nsegment -const2 0 ${SNR_limit} ${snr_file} Masks/mask_SNR-gt-${SNR_limit}.mnc
 	mincmath -clobber -quiet -mult Masks/mask_SNR-gt-${SNR_limit}.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc
 	[ $resample == 1 ] && mincresample Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
-} &
+}
 
 # Create CRLB masks
 {
@@ -165,7 +165,7 @@ echo -e "\n$(basename $(realpath "$out_dir"))"
 	    fi
 	done
 	wait
-} &
+}
 wait
 
 # Combine SNR, FWHM and CRLB masks
@@ -207,7 +207,7 @@ create_ratios() {
         [ ${met} == "MM" ] && met="MM_mea" # Exception for MM_mea
         [ ${met} == ${denom} ] && continue
 
-        mincmath -clobber -quiet -div ${metfolder}_OC-${stddev_multiplier}xSD/${met}_amp_map.mnc ${metfolder}_OC-${stddev_multiplier}xSD/${denom}_amp_map.mnc Ratio_New/${met}_RatTo${denom}_map.mnc &
+        mincmath -clobber -quiet -div ${metfolder}_OC-${stddev_multiplier}xSD/${met}_amp_map.mnc ${metfolder}_OC-${stddev_multiplier}xSD/${denom}_amp_map.mnc Ratio_New/${met}_RatTo${denom}_map.mnc
     done
     wait
 }
