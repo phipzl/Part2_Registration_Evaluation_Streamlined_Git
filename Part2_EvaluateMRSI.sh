@@ -466,7 +466,7 @@ fi
 ############ PERFORM ADDITIONAL MASKING OF METABOLIC MAPS BASED ON SNR/FWHM AND (FROM NAA/CR) CRLBs ############ (FROM METABOLITES)
 if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
     echo -e "\n\n8. Generate masked mnc files.\n\n"
-    bash Bash_Functions/Masking/GH_MRSI_automatic_map_masking_with_CRLBS_v10.sh
+    bash Bash_Functions/Masking/Met_Map_Masking.sh -o "$out_dir" 	# defaults to "-s 2.5 -f 0.15 -c 40"
 fi
 
 #9.
@@ -475,7 +475,7 @@ if [[ $T1_and_water_correction_flag -eq 1 ]]; then
 
     if [[ $mask_using_CRLBs_flag -eq 1 ]]; then
         echo -e "\n\n9. T1 correction, B1 correction and water referencing. \n\n"
-        bash Bash_Functions/WREF/GH_T1_WREF_weighting_v2.sh
+        bash Bash_Functions/WREF/CE_calculation.sh
     else
         echo -e "\n\n9.Please set -C to enable T1/B1 and water reference corrections! Do not forget to enable the segmentation flag too!\n\n"
     fi
