@@ -213,6 +213,7 @@ create_ratios() {
 }
 create_ratios "NAA+NAAG" &
 create_ratios "Cr+PCr" &
+create_ratios "GPC+PCh" &
 wait
 
 echo -e "Apply combined SNR mask, FWHM mask, metabolite-specific CRLB masks, a brain mask and an outlier filter to Ratios."
@@ -237,6 +238,7 @@ apply_masks_and_filters() {
 }
 apply_masks_and_filters "NAA+NAAG" &
 apply_masks_and_filters "Cr+PCr" &
+apply_masks_and_filters "GPC+PCh" &
 wait
 
 echo -e "Remove tmp files.\n" 
