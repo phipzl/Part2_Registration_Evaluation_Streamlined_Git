@@ -11,7 +11,7 @@ out_dir="$PWD"
 debug=0
 verbose=0
 metabolites="NAA NAAG Glu Gln Cr+PCr GPC+PCh Ins Gly Tau GSH GABA Ser" # MM_mea currently not implemented
-water_correction=1.67
+water_correction=1 # 1.67
 # b1_correction=0 # currently always on
 
 # Function definitions 
