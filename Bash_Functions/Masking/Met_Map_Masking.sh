@@ -123,7 +123,7 @@ echo -e "\n$(basename $(realpath "$out_dir"))"
 	mincmath -clobber -quiet -mult Masks/mask_CRLBsum_tCho_tCr-lt-300.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc Masks/mask_CRLBsum-lt-300_FWHM-lt-${FWHM_limit}.mnc
 
 	[ $resample == 1 ] && mincresample Masks/mask_CRLBsum-lt-300_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_CRLBsum_FWHM_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
-}
+}  
 
 # Create SNR and FWHM masks
 {
@@ -147,7 +147,7 @@ echo -e "\n$(basename $(realpath "$out_dir"))"
 	mincmath -clobber -quiet -nsegment -const2 0 ${SNR_limit} ${snr_file} Masks/mask_SNR-gt-${SNR_limit}.mnc
 	mincmath -clobber -quiet -mult Masks/mask_SNR-gt-${SNR_limit}.mnc Masks/mask_FWHM-lt-${FWHM_limit}.mnc Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc
 	[ $resample == 1 ] && mincresample Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mnc -like csi_template_zf.mnc Masks/mask_SNR-gt-${SNR_limit}_FWHM-lt-${FWHM_limit}.mncc -tricubic -clobber &
-}
+} 
 
 # Create CRLB masks
 {
@@ -165,7 +165,7 @@ echo -e "\n$(basename $(realpath "$out_dir"))"
 	    fi
 	done
 	wait
-}
+} 
 wait
 
 # Combine SNR, FWHM and CRLB masks
@@ -213,6 +213,7 @@ create_ratios() {
 }
 create_ratios "NAA+NAAG" &
 create_ratios "Cr+PCr" &
+create_ratios "GPC+PCh" &
 wait
 
 echo -e "Apply combined SNR mask, FWHM mask, metabolite-specific CRLB masks, a brain mask and an outlier filter to Ratios."
@@ -237,6 +238,7 @@ apply_masks_and_filters() {
 }
 apply_masks_and_filters "NAA+NAAG" &
 apply_masks_and_filters "Cr+PCr" &
+apply_masks_and_filters "GPC+PCh" &
 wait
 
 echo -e "Remove tmp files.\n" 
