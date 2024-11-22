@@ -146,7 +146,8 @@ for iiii=1:spectraloop
     cd(sprintf('%s',cur_dir));                                                      % go back to cur_dir directory
 
     % Fix for unmatching patient name
-    Par.CSI.PatName = regexp(table_list{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.table', 'names').patient_name;
+    Tmp = regexp(table_list{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.table', 'names');
+    Par.CSI.PatName = Tmp.patient_name; clear Tmp;
 
     %% 4. FIND OUT SUBBAS, NUMBER OF METABOLITES, READ METABOLITE NAMES
 

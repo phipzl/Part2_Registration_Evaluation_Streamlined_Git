@@ -97,7 +97,9 @@ if(exist('NoiseScalingMatrix_spectral','var'))
     CoordFiles = dir([out_dir '/spectra/CoordFiles']);
     CoordFiles = {CoordFiles.name};
     CoordFiles(1:2) = [];
-    Par.CSI.PatName = regexp(CoordFiles{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.coord', 'names').patient_name;
+    
+    Tmp = regexp(CoordFiles{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.coord', 'names');
+    Par.CSI.PatName = Tmp.patient_name;
 
     % 3.2 Spectral SNR (NAA)
     Signal_spectral = zeros([size(csi,1) size(csi,2) size(csi,3)]);

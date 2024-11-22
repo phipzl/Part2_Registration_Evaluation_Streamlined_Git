@@ -51,7 +51,8 @@ for ii = 1:numel(WriteMetabos)
 end
 
 % Fix for unmatching patient name
-Par.CSI.PatName = regexp(CoordFiles{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.coord', 'names').patient_name;
+Tmp = regexp(CoordFiles{1},'^(?<patient_name>\w+)_\w+_\w+_\w+\.coord', 'names');
+Par.CSI.PatName = Tmp.patient_name;
 
 for xx = 1:size(FitMap,1)
     for yy = 1:size(FitMap,2)
