@@ -1,2 +1,5 @@
 Matlab_Functions/MatlabSourceCode_Old/AdditionalMatlabFunctions/
 felix-cache
+Matlab_Compiled/
+*.asv
+*.m~

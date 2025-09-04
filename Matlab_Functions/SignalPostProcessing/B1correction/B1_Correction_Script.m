@@ -35,9 +35,9 @@ elseif contains(out_dir, VolResultspath)                                        
     % Load voltage
     if isempty((ind2(ind2==ind1(1)))); voltage = CSV(ind2(ind2==ind1(2)),3); end
     if isempty((ind2(ind2==ind1(2)))); voltage = CSV(ind2(ind2==ind1(1)),3); end
-else
-    fprintf('NO SOURCE FOUND FOR TRANSMIT VOLTAGE.\nI will use the default value of 270 V for B1 correction. This may lead to inaccurate concentration estimates.\n');
+else    
     voltage = 270;
+    fprintf('NO SOURCE FOUND FOR TRANSMIT VOLTAGE.\nI will use the default value of %i V for B1 correction. This may lead to inaccurate concentration estimates.\n', voltage);
 end
 
 fprintf('\n\nCalling B1correction.m with voltage: %i V.\n', voltage);
@@ -48,11 +48,11 @@ fprintf('\n\nCalling B1correction.m with voltage: %i V.\n', voltage);
 % Writing maps
 fprintf('\n\nWriting correction maps.\n');
 pause(1)
-B1corr_dir = sprintf('%s/maps/CorrectionMaps_B1c',out_dir);
+B1corr_dir = sprintf('%s/maps/CE_Stuff/CorrectionMaps',out_dir);
 mkdir(B1corr_dir)
 WriteB1CorrectionMaps(CorrectionMaps, B1corr_dir, 'B1_');
 
-T1corr_dir = sprintf('%s/maps/CorrectionMaps_T1c',out_dir);
+T1corr_dir = sprintf('%s/maps/CE_Stuff/CorrectionMaps',out_dir);
 mkdir(T1corr_dir)
 WriteB1CorrectionMaps(CorrectionMaps_T1only, T1corr_dir, 'T1_');
 
