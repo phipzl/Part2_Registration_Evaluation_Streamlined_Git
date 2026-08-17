@@ -28,6 +28,9 @@ else
 	export MatlabFunctionsFolder="/net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/home/bstrasser/Sourcecode/Matlab_Functions"
 fi
 
+# MNI Atlas Folder (holds MNI_average_brain_305 and mni_icbm152_nlin_sym_09a)
+export MNI_ATLAS_DIR="${MNI_ATLAS_DIR:-/net/mri.meduniwien.ac.at/departments/radiology/mrsbrain/lab}"
+
 # Temporary Folder
 tmp_folder="/ceph/mri.meduniwien.ac.at/scratch/radiology/nobackup/tmp_MRSI_processing/Part2"
 # tmp_folder=$(pwd)
