@@ -17,15 +17,27 @@ MNI152_found=$(echo $non_lin_reg_type | grep -c -i "MNI152")
 	else 
 	    echo -e "\n\n9. PLEASE SET THE FLAG -r TO A VALUE OF EITHER 1 OR 2 AND REPEAT THE ROUTINE\n\n"
 	fi
+
+	# Vienna keeps each atlas in its own subdirectory under the lab share; a MINC
+	# toolkit installation keeps the volume directly in its model directory. Try
+	# the nested layout first, then the flat one, so neither has to move.
+	atlas=$atlas_dir/$atlas_type
+	[ -f "$atlas" ] || atlas=$atlas_dir/$(basename "$atlas_type")
+	if [ ! -f "$atlas" ]; then
+	    echo "No MNI atlas found. Looked for $atlas_dir/$atlas_type and $atlas."
+	    echo "    Set MNI_ATLAS_DIR to the directory holding the atlas, and check -r."
+	    exit 1
+	fi
+	echo "Registering to $atlas"
 	
 		# compute linear transformation matrix
-		bestlinreg_s2 -clobber ${out_dir}/maps/magnitude.mnc $atlas_dir/$atlas_type ${out_dir}/maps/linear_transform.xfm     
+		bestlinreg_s2 -clobber ${out_dir}/maps/magnitude.mnc $atlas ${out_dir}/maps/linear_transform.xfm     
 		# apply it on magnitude.mnc
-		mincresample -clobber -like $atlas_dir/$atlas_type ${out_dir}/maps/magnitude.mnc -transformation  ${out_dir}/maps/linear_transform.xfm  ${out_dir}/maps/magnitude_linear.mnc 
+		mincresample -clobber -like $atlas ${out_dir}/maps/magnitude.mnc -transformation  ${out_dir}/maps/linear_transform.xfm  ${out_dir}/maps/magnitude_linear.mnc 
 		# compute non linear transformation matrix
-		nlfit_s -clobber ${out_dir}/maps/magnitude_linear.mnc $atlas_dir/$atlas_type  ${out_dir}/maps/non_linear_transform.xfm 
+		nlfit_s -clobber ${out_dir}/maps/magnitude_linear.mnc $atlas  ${out_dir}/maps/non_linear_transform.xfm 
 		# apply it on magnitude.mnc
-		mincresample -clobber -like $atlas_dir/$atlas_type ${out_dir}/maps/magnitude_linear.mnc -transformation  ${out_dir}/maps/non_linear_transform.xfm  ${out_dir}/maps/magnitude_nonlinear.mnc
+		mincresample -clobber -like $atlas ${out_dir}/maps/magnitude_linear.mnc -transformation  ${out_dir}/maps/non_linear_transform.xfm  ${out_dir}/maps/magnitude_nonlinear.mnc
 		# concat lin & nonlin transformation matrix
 		xfmconcat  ${out_dir}/maps/linear_transform.xfm  ${out_dir}/maps/non_linear_transform.xfm  ${out_dir}/maps/lin+nonlin_transform.xfm 
 
