@@ -406,6 +406,19 @@ if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then # 
 
 fi
 
+############ Refuse a run that has nothing to evaluate ############
+# Everything from step 4 on reads the LCModel tables. A Part1 run made with -Q or
+# -l writes none, and finding that out only after the segmentation and the
+# registration wastes the better part of an hour.
+if ! [[ $compute_reg_only_flag -eq 1 || $compute_seg_only_flag -eq 1 ]]; then
+    if [[ $(find "${local_folder}/spectra" -maxdepth 1 -name '*.table' 2>/dev/null | wc -l) -eq 0 ]]; then
+        echo "Error: no LCModel tables in ${local_folder}/spectra, so there is nothing to evaluate." >&2
+        echo "       Part1 writes them only when LCModel runs, which -Q and -l both skip. Run LCModel" >&2
+        echo "       on the kept input files first (run_lcmodel_files.sh in Part1), or rerun Part1 without -Q." >&2
+        exit 1
+    fi
+fi
+
 #2.
 ############ READ CSI PARAMETERS AND I/O FOLDERS INTO PARAMETER FILE FOR MATLAB ############
 echo -e "\n\n2. READ CSI PARAMETERS AND I/O FOLDERS\n\n"
